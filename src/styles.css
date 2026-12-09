@@ -1,0 +1,447 @@
+/* Same visual language as BagART: one of nine palettes per visit, soft
+   pebble shapes instead of straight boxes, Futura wordmark, bold Geist. */
+
+:root {
+  color-scheme: light;
+  --paper: #e3e9dc;
+  --ink: #1f261f;
+  --stone: #d6dece;
+  --line: #c1cbb6;
+  --quiet: #616b5a;
+  --body: #3d453a;
+  --clay: #9a4a2c;
+  --pebble-1: 28px 52px 34px 60px / 44px 30px 56px 36px;
+  --pebble-2: 50px 30px 58px 34px / 34px 48px 38px 56px;
+  --pebble-3: 34px 58px 28px 48px / 56px 36px 46px 30px;
+  --pebble-4: 58px 34px 48px 28px / 38px 56px 32px 50px;
+  --pebble-control: 12px 26px 16px 28px / 24px 13px 27px 16px;
+  --wordmark: Futura, "Futura PT", "Century Gothic", Avenir, sans-serif;
+  --ease: cubic-bezier(0.33, 1, 0.68, 1);
+  --spring: cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+
+[data-palette="mint"] {
+  --paper: #cfeedd;
+  --ink: #12271c;
+  --stone: #bfe3cf;
+  --line: #a5d2b8;
+  --quiet: #4d6a5a;
+  --body: #2c4537;
+  --clay: #a8452a;
+}
+
+[data-palette="blush"] {
+  --paper: #f8d7e1;
+  --ink: #2e1720;
+  --stone: #f0c6d3;
+  --line: #e2abbd;
+  --quiet: #7a4f5d;
+  --body: #4f2f3a;
+  --clay: #a8402c;
+}
+
+[data-palette="sky"] {
+  --paper: #cfe4f8;
+  --ink: #122233;
+  --stone: #bdd8f2;
+  --line: #a0c3e6;
+  --quiet: #4c6680;
+  --body: #2e4458;
+  --clay: #a8452a;
+}
+
+[data-palette="butter"] {
+  --paper: #f9eca9;
+  --ink: #2b2610;
+  --stone: #f1e092;
+  --line: #dfcb72;
+  --quiet: #6e6436;
+  --body: #47401e;
+  --clay: #a8452a;
+}
+
+[data-palette="lilac"] {
+  --paper: #e2d6f8;
+  --ink: #21173a;
+  --stone: #d4c4f2;
+  --line: #bea9e6;
+  --quiet: #62558a;
+  --body: #3e3360;
+  --clay: #a8402c;
+}
+
+[data-palette="peach"] {
+  --paper: #fcd9c1;
+  --ink: #2e1b10;
+  --stone: #f5c8aa;
+  --line: #e8ae88;
+  --quiet: #7c5540;
+  --body: #4f3426;
+  --clay: #9c3a22;
+}
+
+[data-palette="plum"] {
+  --paper: #2c1f3a;
+  --ink: #f4e8fb;
+  --stone: #3a2a4b;
+  --line: #4c3a5f;
+  --quiet: #b8a6c8;
+  --body: #dccfe6;
+  --clay: #e88a62;
+  color-scheme: dark;
+}
+
+[data-palette="midnight"] {
+  --paper: #17223d;
+  --ink: #e8eefb;
+  --stone: #22304f;
+  --line: #33436a;
+  --quiet: #9eacc8;
+  --body: #cbd5ea;
+  --clay: #e88a62;
+  color-scheme: dark;
+}
+
+[data-palette="espresso"] {
+  --paper: #2b1f19;
+  --ink: #f6e9dc;
+  --stone: #3a2b23;
+  --line: #4d3a2f;
+  --quiet: #bba796;
+  --body: #e0d1c2;
+  --clay: #e88a62;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 15px/1.4 Geist, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { color: inherit; font: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+main {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+}
+
+/* ---------------- Header & countdown ---------------- */
+
+.hero { text-align: center; margin-bottom: 40px; }
+
+.wordmark {
+  margin: 0 0 28px;
+  font: 700 clamp(30px, 6vw, 56px) / 1 var(--wordmark);
+  letter-spacing: -0.02em;
+}
+
+.countdown-row { display: flex; justify-content: center; gap: 10px; }
+
+.chip {
+  width: clamp(68px, 16vw, 92px);
+  padding: 14px 0 10px;
+  display: grid;
+  background: var(--stone);
+  border-radius: var(--pebble);
+}
+.chip.pebble-1, .door.pebble-1 { --pebble: var(--pebble-1); }
+.chip.pebble-2, .door.pebble-2 { --pebble: var(--pebble-2); }
+.chip.pebble-3, .door.pebble-3 { --pebble: var(--pebble-3); }
+.chip.pebble-4, .door.pebble-4 { --pebble: var(--pebble-4); }
+
+.chip-value {
+  font: 700 clamp(26px, 6vw, 38px) / 1 var(--wordmark);
+  font-variant-numeric: tabular-nums;
+  animation: tick 0.45s var(--spring);
+}
+.chip-label { margin-top: 4px; font-size: 12px; color: var(--quiet); }
+
+@keyframes tick {
+  from { opacity: 0; transform: translateY(-40%); }
+}
+
+.countdown-caption, .progress { margin: 14px 0 0; color: var(--quiet); }
+.progress { font-size: 13px; }
+.hello { font: 700 clamp(22px, 4vw, 32px) / 1.2 var(--wordmark); margin: 0; }
+
+/* ---------------- Doors ---------------- */
+
+.doors {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+
+.door {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  /* Seen from the hinge side, so a swinging door stays inside its own tile. */
+  perspective: 1400px;
+  perspective-origin: 0% 50%;
+  animation: pop-in 0.6s var(--spring) both;
+  animation-delay: calc(var(--i) * 25ms);
+  -webkit-tap-highlight-color: transparent;
+}
+.door.big { grid-column: span 2; grid-row: span 2; }
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.6) translateY(12px); }
+}
+
+/* What is behind the door: a hollow in the page. */
+.door-inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--pebble);
+  background: var(--line);
+  box-shadow: inset 0 4px 14px rgb(0 0 0 / 0.14);
+}
+.door-emoji {
+  font-size: clamp(28px, 5vw, 44px);
+  animation: emoji-rise 0.7s 0.25s var(--spring) both;
+}
+.big .door-emoji { font-size: clamp(52px, 10vw, 88px); }
+
+@keyframes emoji-rise {
+  from { opacity: 0; transform: scale(0.3) rotate(-20deg); }
+}
+
+/* The door itself, hinged on its left edge. */
+.door-leaf {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--pebble);
+  background: var(--stone);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--spring), background 0.9s var(--ease), box-shadow 0.3s var(--ease);
+}
+.door-number {
+  font: 700 clamp(22px, 3.4vw, 34px) / 1 var(--wordmark);
+  backface-visibility: hidden;
+}
+.big .door-number { font-size: clamp(44px, 7vw, 72px); }
+
+.door[data-state="ready"] .door-leaf { animation: breathe 3.2s ease-in-out infinite; }
+.door[data-state="ready"]:hover .door-leaf {
+  transform: rotateY(-14deg);
+  box-shadow: 6px 6px 18px rgb(0 0 0 / 0.12);
+}
+.door[data-state="open"] .door-leaf {
+  transform: rotateY(-80deg);
+  background: var(--line);
+  box-shadow: none;
+  pointer-events: none;
+}
+.door-number { transition: opacity 0.4s var(--ease); }
+.door[data-state="open"] .door-number { opacity: 0; }
+.door[data-state="locked"] .door-number { color: var(--quiet); }
+.door[data-state="locked"] { cursor: default; }
+.door[data-shake] .door-leaf { animation: shake 0.5s var(--ease); }
+
+/* Today's door wears a small clay ribbon dot. */
+.door.today[data-state="ready"] .door-leaf::after {
+  content: "";
+  position: absolute;
+  top: 16%;
+  right: 16%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--clay);
+  animation: ping 1.8s var(--ease) infinite;
+}
+
+@keyframes breathe {
+  50% { transform: rotateY(-5deg) scale(1.02); }
+}
+@keyframes shake {
+  20%, 60% { transform: translateX(-5px) rotate(-2deg); }
+  40%, 80% { transform: translateX(5px) rotate(2deg); }
+}
+@keyframes ping {
+  50% { box-shadow: 0 0 0 7px transparent; }
+  0% { box-shadow: 0 0 0 0 var(--clay); }
+}
+
+/* Sparkles when a door opens. */
+.burst { position: absolute; inset: 0; pointer-events: none; }
+.burst i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+  background: var(--clay);
+  animation: spark 0.9s var(--ease) forwards;
+}
+.burst i:nth-child(even) { background: var(--ink); width: 5px; height: 5px; }
+@keyframes spark {
+  to {
+    transform: rotate(var(--a)) translateY(-90px) scale(0.2);
+    opacity: 0;
+  }
+}
+
+/* ---------------- Surprise dialog ---------------- */
+
+.surprise {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  max-width: min(420px, 90vw);
+}
+.surprise::backdrop {
+  background: rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(6px);
+  animation: fade 0.3s var(--ease);
+}
+.surprise-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 40px 32px 28px;
+  text-align: center;
+  background: var(--paper);
+  border-radius: 60px 110px 70px 120px / 100px 64px 110px 70px;
+  animation: card-in 0.6s var(--spring);
+}
+.surprise-emoji { font-size: 84px; line-height: 1; animation: emoji-rise 0.8s 0.15s var(--spring) both; }
+.surprise-day { margin: 8px 0 0; font: 700 22px / 1 var(--wordmark); }
+.surprise-text { margin: 0 0 12px; font-weight: 500; font-size: 17px; color: var(--body); text-wrap: balance; }
+
+.button {
+  height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--pebble-control);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease);
+}
+.button:hover { transform: scale(1.04); }
+.button:active { transform: scale(0.97); }
+
+@keyframes card-in {
+  from { opacity: 0; transform: scale(0.7) rotate(-4deg); }
+}
+@keyframes fade { from { opacity: 0; } }
+
+/* ---------------- Challenges & timer ---------------- */
+
+.door-challenge {
+  display: grid;
+  gap: 4px;
+  padding: 0 18% 0 20%;
+  text-align: center;
+  animation: emoji-rise 0.7s 0.25s var(--spring) both;
+}
+.door-title {
+  font: 700 clamp(10px, 1.4vw, 13px) / 1.15 var(--wordmark);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.big .door-title { font-size: clamp(15px, 2.6vw, 22px); }
+.door-meta { font-size: 10px; color: var(--quiet); }
+
+.surprise-title { margin: 0; font: 700 30px / 1.1 var(--wordmark); text-wrap: balance; }
+.surprise-day { font-family: inherit; font-size: 13px; color: var(--quiet); margin: 0; }
+.surprise-meta { margin: -4px 0 8px; font-size: 13px; color: var(--quiet); }
+
+.timer { display: grid; justify-items: center; gap: 18px; }
+.timer-dial { position: relative; width: 240px; aspect-ratio: 1; display: grid; place-items: center; }
+.timer-dial svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.timer-track, .timer-progress { fill: none; stroke-width: 10; stroke-linecap: round; }
+.timer-track { stroke: var(--stone); }
+.timer-progress { stroke: var(--clay); transition: stroke-dashoffset 0.12s linear; }
+.timer-blob {
+  position: absolute;
+  inset: 28px;
+  border-radius: var(--pebble-1);
+  background: var(--stone);
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+  animation: blob-morph 9s ease-in-out infinite alternate;
+}
+@keyframes blob-morph { to { border-radius: var(--pebble-3); } }
+.timer-readout { position: relative; display: grid; justify-items: center; gap: 6px; }
+.timer-big {
+  font: 700 54px / 1 var(--wordmark);
+  font-variant-numeric: tabular-nums;
+  animation: tick 0.45s var(--spring);
+}
+.timer-label { font-size: 15px; color: var(--body); animation: fade 0.5s var(--ease); }
+.timer-done { margin: 12px 0 0; font: 700 40px / 1 var(--wordmark); color: var(--clay); animation: card-in 0.6s var(--spring); }
+.timer-actions { display: flex; gap: 10px; }
+.button.ghost { background: var(--stone); color: var(--ink); }
+
+/* ---------------- Toast ---------------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  translate: -50% 0;
+  padding: 12px 22px;
+  border-radius: var(--pebble-control);
+  background: var(--ink);
+  color: var(--paper);
+  animation: toast-in 0.4s var(--spring);
+  z-index: 2;
+}
+@keyframes toast-in { from { opacity: 0; transform: translateY(20px); } }
+
+/* ---------------- Snow ---------------- */
+
+.snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.snow i {
+  position: absolute;
+  top: -20px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.12;
+  animation: fall var(--d) linear var(--delay) infinite;
+}
+@keyframes fall {
+  to { transform: translate(40px, 105vh); }
+}
+
+/* ---------------- Small screens ---------------- */
+
+@media (max-width: 760px) {
+  main { padding: 32px 16px 56px; }
+  .doors { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .countdown-row { gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .snow { display: none; }
+}
