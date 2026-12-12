@@ -86,7 +86,7 @@ export function App() {
           )}
           <div className="arrivals">
             {ARRIVALS.map((a) => (
-              <Arrival key={a.name} name={a.name} ms={new Date(season, 11, a.day).getTime() - time.getTime()} />
+              <Arrival key={a.name} name={a.name} ms={Date.parse(`${season}-${a.at}:00+03:00`) - time.getTime()} />
             ))}
           </div>
           <p className="progress">
@@ -155,10 +155,11 @@ function Countdown({ ms, year }: { ms: number; year: number }) {
   );
 }
 
-// Who is coming, and on which December day (from midnight).
+// Who is coming, and when (December, Moscow time = UTC+3, no daylight saving).
 const ARRIVALS = [
-  { name: "Ivan", day: 27 },
-  { name: "Eloïse", day: 29 },
+  { name: "Gleb", at: "12-16T05:00" },
+  { name: "Ivan", at: "12-27T03:05" },
+  { name: "Eloïse", at: "12-29T23:40" },
 ];
 
 function Arrival({ name, ms }: { name: string; ms: number }) {
