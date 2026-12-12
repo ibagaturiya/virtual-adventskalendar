@@ -178,8 +178,14 @@ function Arrival({ name, ms, since }: { name: string; ms: number; since?: boolea
     [Math.floor(s / 60) % 60, "Min"],
     [s % 60, "Sek"],
   ];
+  // Warms from stone to clay over the last 30 days; the text flips light once dark enough.
+  const near = since ? 0 : Math.max(0, Math.min(1, 1 - ms / (30 * 864e5)));
+  const heat = near * near; // gentle at first, deep in the last days
   return (
-    <div className="arrival">
+    <div
+      className={`arrival${heat > 0.55 ? " hot" : ""}`}
+      style={{ "--heat": `${Math.round(heat * 100)}%` } as React.CSSProperties}
+    >
       <span className="arrival-name">{since ? `${name} ist zu Hause seit` : `${name} kommt in`}</span>
       <span className="arrival-time">
         {parts.map(([n, unit], i) => (
