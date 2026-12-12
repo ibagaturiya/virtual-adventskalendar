@@ -84,6 +84,11 @@ export function App() {
           ) : (
             <Countdown ms={target.getTime() - time.getTime()} year={target.getFullYear()} />
           )}
+          <div className="arrivals">
+            {ARRIVALS.map((a) => (
+              <Arrival key={a.name} name={a.name} ms={new Date(season, 11, a.day).getTime() - time.getTime()} />
+            ))}
+          </div>
           <p className="progress">
             {opened.length} von 31 Türchen geöffnet
           </p>
@@ -146,6 +151,30 @@ function Countdown({ ms, year }: { ms: number; year: number }) {
         ))}
       </div>
       <p className="countdown-caption">bis Neujahr {year}</p>
+    </div>
+  );
+}
+
+// Who is coming, and on which December day (from midnight).
+const ARRIVALS = [
+  { name: "Ivan", day: 27 },
+  { name: "Eloïse", day: 29 },
+];
+
+function Arrival({ name, ms }: { name: string; ms: number }) {
+  const s = Math.floor(ms / 1000);
+  if (s <= 0) return <div className="arrival here">{name} ist da!</div>;
+  const days = Math.floor(s / 86400);
+  const clock = [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+  return (
+    <div className="arrival">
+      <span className="arrival-name">{name} kommt in</span>
+      <span className="arrival-time">
+        {days > 0 && <>{days} {days === 1 ? "Tag" : "Tagen"} · </>}
+        {clock}
+      </span>
     </div>
   );
 }

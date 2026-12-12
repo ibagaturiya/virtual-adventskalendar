@@ -169,6 +169,20 @@ main {
   from { opacity: 0; transform: translateY(-40%); }
 }
 
+.arrivals { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+.arrival {
+  display: grid;
+  gap: 2px;
+  padding: 10px 20px;
+  border-radius: var(--pebble-control);
+  background: var(--stone);
+  animation: pop-in 0.6s 0.2s var(--spring) both;
+}
+.arrival:nth-child(2) { border-radius: 26px 12px 28px 16px / 13px 24px 16px 27px; }
+.arrival-name { font-size: 12px; color: var(--quiet); }
+.arrival-time { font: 700 18px / 1.2 var(--wordmark); font-variant-numeric: tabular-nums; }
+.arrival.here { background: var(--clay); color: var(--paper); font: 700 18px / 1.2 var(--wordmark); padding: 16px 22px; }
+
 .countdown-caption, .progress { margin: 14px 0 0; color: var(--quiet); }
 .progress { font-size: 13px; }
 .hello { font: 700 clamp(22px, 4vw, 32px) / 1.2 var(--wordmark); margin: 0; }
@@ -245,11 +259,12 @@ main {
   transform: rotateY(-14deg);
   box-shadow: 6px 6px 18px rgb(0 0 0 / 0.12);
 }
+/* The door swings open and is gone: only the challenge stays in the tile. */
 .door[data-state="open"] .door-leaf {
-  transform: rotateY(-80deg);
-  background: var(--line);
-  box-shadow: none;
-  pointer-events: none;
+  transform: rotateY(-90deg);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.7s var(--ease), opacity 0.35s 0.3s var(--ease), visibility 0s 0.7s;
 }
 .door-number { transition: opacity 0.4s var(--ease); }
 .door[data-state="open"] .door-number { opacity: 0; }
@@ -355,15 +370,13 @@ main {
 .door-challenge {
   display: grid;
   gap: 4px;
-  padding: 0 18% 0 20%;
+  padding: 0 8%;
   text-align: center;
   animation: emoji-rise 0.7s 0.25s var(--spring) both;
 }
 .door-title {
-  font: 700 clamp(10px, 1.4vw, 13px) / 1.15 var(--wordmark);
+  font: 700 clamp(10px, 1.3vw, 12px) / 1.15 var(--wordmark);
   text-wrap: balance;
-  overflow-wrap: anywhere;
-  hyphens: auto;
 }
 .big .door-title { font-size: clamp(15px, 2.6vw, 22px); }
 .door-meta { font-size: 10px; color: var(--quiet); }
