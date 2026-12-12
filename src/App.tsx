@@ -86,7 +86,12 @@ export function App() {
           )}
           <div className="arrivals">
             {ARRIVALS.map((a) => (
-              <Arrival key={a.name} name={a.name} ms={Date.parse(`${season}-${a.at}:00+03:00`) - time.getTime()} />
+              <Arrival
+                key={a.name}
+                name={a.name}
+                since={a.since}
+                ms={Date.parse(`${a.since ? "" : `${season}-`}${a.at}:00+03:00`) - time.getTime()}
+              />
             ))}
           </div>
           <p className="progress">
@@ -155,26 +160,34 @@ function Countdown({ ms, year }: { ms: number; year: number }) {
   );
 }
 
-// Who is coming, and when (December, Moscow time = UTC+3, no daylight saving).
+// Who is coming, and when (Moscow time = UTC+3, no daylight saving).
+// `since` counts up instead of down.
 const ARRIVALS = [
+  { name: "Savva", at: "2010-09-11T00:00", since: true },
   { name: "Gleb", at: "12-16T05:00" },
   { name: "Ivan", at: "12-27T03:05" },
   { name: "Eloïse", at: "12-29T23:40" },
 ];
 
-function Arrival({ name, ms }: { name: string; ms: number }) {
-  const s = Math.floor(ms / 1000);
-  if (s <= 0) return <div className="arrival here">{name} ist da!</div>;
-  const days = Math.floor(s / 86400);
-  const clock = [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(":");
+function Arrival({ name, ms, since }: { name: string; ms: number; since?: boolean }) {
+  const s = Math.floor(Math.abs(ms) / 1000);
+  if (!since && ms <= 0) return <div className="arrival here">{name} ist da!</div>;
+  const parts: [number, string][] = [
+    [Math.floor(s / 86400), "T"],
+    [Math.floor(s / 3600) % 24, "Std"],
+    [Math.floor(s / 60) % 60, "Min"],
+    [s % 60, "Sek"],
+  ];
   return (
     <div className="arrival">
-      <span className="arrival-name">{name} kommt in</span>
+      <span className="arrival-name">{since ? `${name} ist zu Hause seit` : `${name} kommt in`}</span>
       <span className="arrival-time">
-        {days > 0 && <>{days} {days === 1 ? "Tag" : "Tagen"} · </>}
-        {clock}
+        {parts.map(([n, unit], i) => (
+          <span key={unit}>
+            {i ? String(n).padStart(2, "0") : n}
+            <small>{unit}</small>
+          </span>
+        ))}
       </span>
     </div>
   );

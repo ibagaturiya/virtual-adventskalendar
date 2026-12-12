@@ -180,7 +180,8 @@ main {
 }
 .arrival:nth-child(2) { border-radius: 26px 12px 28px 16px / 13px 24px 16px 27px; }
 .arrival-name { font-size: 12px; color: var(--quiet); }
-.arrival-time { font: 700 18px / 1.2 var(--wordmark); font-variant-numeric: tabular-nums; }
+.arrival-time { display: flex; gap: 8px; justify-content: center; font: 700 18px / 1.2 var(--wordmark); font-variant-numeric: tabular-nums; }
+.arrival-time small { margin-left: 2px; font: 600 11px / 1 Geist, sans-serif; color: var(--quiet); }
 .arrival.here { background: var(--clay); color: var(--paper); font: 700 18px / 1.2 var(--wordmark); padding: 16px 22px; }
 
 .countdown-caption, .progress { margin: 14px 0 0; color: var(--quiet); }
