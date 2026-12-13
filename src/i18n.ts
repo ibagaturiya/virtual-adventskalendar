@@ -6,7 +6,7 @@ export const LANGS = {
   de: "Deutsch",
   en: "English",
   es: "Español",
-  gsw: "Schwiizerdütsch",
+  gsw: "Züritüütsch",
   ru: "Русский",
   fr: "Français",
 } as const;
@@ -207,7 +207,7 @@ const gsw: Dict = {
   steps: ["Iischnuufe", "Hebe", "Usschnuufe", "Hebe"],
   side1: "Erschti Siite",
   switchSide: "Siite wächsle!",
-  side2: "Zwöiti Siite",
+  side2: "Zweiti Siite",
   doneTitle: "Gschafft!",
   doneText: (t) => `${t} – erlediget. Bis morn!`,
   nice: "Schön!",
@@ -217,7 +217,7 @@ const gsw: Dict = {
   titles: {
     13: "Du machsch di bescht heiss Schoggi",
     14: "Handstand",
-    15: "Mir spieled es Brettspiil",
+    15: "Mir spiled es Brättspiil",
     16: "De Gleb chunnt",
     17: "Du häsch immer en guete Rat",
     18: "Dehne",
