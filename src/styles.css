@@ -660,3 +660,13 @@ main {
 .surprise-card > .surprise-video { max-width: none; width: min(1100px, 90vw, calc(78dvh * 16 / 9)); max-height: 78dvh; border-radius: 20px; background: #000; }
 .surprise-video[hidden] { display: none; }
 .surprise-source { margin-top: 10px; font-size: 13px; color: var(--quiet); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Tap the chosen dish to read its recipe. */
+.wheel-recipe-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.wheel-recipe-link small { margin-left: 6px; padding: 4px 10px; border-radius: 999px; background: var(--paper); font: 600 13px/1 Geist, Arial, sans-serif; vertical-align: middle; }
+.recipe { width: min(560px, 88vw); max-height: 62dvh; overflow-y: auto; text-align: left; margin-bottom: 12px; padding-right: 4px; }
+.recipe-title { margin: 0; font: 700 clamp(24px, 4vw, 34px)/1.1 var(--wordmark); text-align: center; }
+.recipe .surprise-meta { text-align: center; margin: 6px 0 4px; }
+.recipe h4 { margin: 16px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--quiet); }
+.recipe ul, .recipe ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; color: var(--body); }
+.recipe .button { display: block; margin: 18px auto 0; }
