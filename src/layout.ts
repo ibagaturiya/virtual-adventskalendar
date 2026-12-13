@@ -1,13 +1,11 @@
 // Fits all doors into the space they are given, in many different sizes.
 //
-// The space becomes a fine grid of square cells (about 54 of them, shaped to
-// the screen), and that rectangle is cut into exactly 32 doors (the 31 days
-// plus the open/close-all door, 0) by random straight cuts, like a real
-// paper calendar. Same seed, same cut.
+// The space becomes a fine grid of square cells (about 1.7 per door, shaped
+// to the screen), and that rectangle is cut into exactly one piece per door
+// (the days plus the open/close-all door, 0) by random straight cuts, like a
+// real paper calendar. Same seed, same cut.
 
 export const GAP = 8;
-const DOORS = 32;
-const TARGET_CELLS = 54;
 
 export type Rect = { x: number; y: number; w: number; h: number };
 export type Layout = { cols: number; rows: number; cell: number; doors: (Rect & { day: number })[] };
@@ -22,15 +20,17 @@ function random(seed: number) {
   };
 }
 
-export function planLayout(width: number, height: number, seed: number): Layout {
+export function planLayout(width: number, height: number, seed: number, dayList: number[]): Layout {
   const rand = random(seed);
+  const DOORS = dayList.length + 1;
+  const TARGET_CELLS = Math.round(DOORS * 1.7);
 
   // A grid of square cells with the screen's shape.
   const cols = Math.max(4, Math.round(Math.sqrt((TARGET_CELLS * width) / height)));
   const rows = Math.max(4, Math.ceil(TARGET_CELLS / cols));
   const cell = Math.floor(Math.min((width - GAP * (cols - 1)) / cols, (height - GAP * (rows - 1)) / rows));
 
-  // Cut until there are 32 pieces. Bigger pieces are likelier to be cut, and
+  // Cut until there is one piece per door. Bigger pieces are likelier to be cut, and
   // always across their longer side, so no door ends up a thin sliver.
   const rects: Rect[] = [{ x: 0, y: 0, w: cols, h: rows }];
   while (rects.length < DOORS) {
@@ -50,7 +50,7 @@ export function planLayout(width: number, height: number, seed: number): Layout 
   }
 
   // Hand out the days at random.
-  const days = Array.from({ length: DOORS }, (_, i) => i);
+  const days = [0, ...dayList];
   for (let i = days.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [days[i], days[j]] = [days[j], days[i]];

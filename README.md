@@ -1,6 +1,6 @@
 # Maschas Adventskalender 2027
 
-31 doors (1–31 December) with a live countdown to New Year, in the BagART
+19 doors on chosen December days, with a live countdown to New Year, in the BagART
 visual language: a random palette per visit, pebble shapes, Futura wordmark.
 
 ```bash

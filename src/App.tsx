@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { DAYS, KIND_LABEL } from "./days";
+import { DAYS, DOOR_DAYS, KIND_LABEL } from "./days";
 import { GAP, planLayout } from "./layout";
 import { nextPalette } from "./palettes";
 import { Timer } from "./Timer";
@@ -69,7 +69,7 @@ export function App() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const layout = useMemo(() => (area.w ? planLayout(area.w, area.h, seed) : null), [area.w, area.h, seed]);
+  const layout = useMemo(() => (area.w ? planLayout(area.w, area.h, seed, DOOR_DAYS) : null), [area.w, area.h, seed]);
   const [shown, setShown] = useState<number | null>(null);
   const [burst, setBurst] = useState<number | null>(null);
   const [toast, setToast] = useState<{ day: number; text: string } | null>(null);
@@ -91,9 +91,10 @@ export function App() {
   };
 
   // The extra door: closes every door if any is open, else opens all that may be.
-  const anyOpen = opened.length > 0;
+  const openCount = DOOR_DAYS.filter((d) => opened.includes(d)).length;
+  const anyOpen = openCount > 0;
   const toggleAll = () =>
-    setOpened(anyOpen ? [] : Array.from({ length: 31 }, (_, i) => i + 1).filter(unlocked));
+    setOpened(anyOpen ? [] : DOOR_DAYS.filter(unlocked));
 
   useEffect(() => {
     if (!toast) return;
@@ -124,7 +125,7 @@ export function App() {
             <Countdown ms={target.getTime() - time.getTime()} year={target.getFullYear()} />
           )}
           <p className="progress">
-            {opened.length} von 31 Türchen geöffnet
+            {openCount} von {DOOR_DAYS.length} Türchen geöffnet
           </p>
 
         </header>
@@ -164,7 +165,7 @@ export function App() {
             return (
               <button
                 key={day}
-                className={`door kind-${DAYS[day - 1].kind} pebble-${(day % 4) + 1}${big ? " big" : ""}${isToday(day) ? " today" : ""}`}
+                className={`door kind-${DAYS[day].kind} pebble-${(day % 4) + 1}${big ? " big" : ""}${isToday(day) ? " today" : ""}`}
                 data-state={state}
                 data-shake={toast?.day === day ? toast.text : undefined}
                 style={place}
@@ -174,7 +175,7 @@ export function App() {
                 <span className="door-inside">
                   {isOpen && (
                     <span className="door-challenge">
-                      <span className="door-title">{DAYS[day - 1].title}</span>
+                      <span className="door-title">{DAYS[day].title}</span>
                       <span className="door-meta">{tileMeta(day, done.includes(day), season, time)}</span>
                     </span>
                   )}
@@ -267,7 +268,7 @@ const duration = (s: number) =>
   s < 60 ? `${s} Sek` : s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} Min` : `${s / 60} Min`;
 
 function tileMeta(day: number, isDone: boolean, season: number, time: Date) {
-  const c = DAYS[day - 1];
+  const c = DAYS[day];
   if (c.kind === "ankunft" && c.arrival) {
     const a = ARRIVALS.find((x) => x.name === c.arrival)!;
     const s = Math.floor(arrivalMs(a, season, time) / 1000);
@@ -295,7 +296,7 @@ function Surprise({ day, time, season, onClose, onFinish }: {
     if (day) ref.current?.showModal();
     else ref.current?.close();
   }, [day]);
-  const c = day ? DAYS[day - 1] : null;
+  const c = day ? DAYS[day] : null;
   return (
     <dialog
       ref={ref}
