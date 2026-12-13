@@ -6,6 +6,7 @@ import { nextPalette } from "./palettes";
 import { Timer } from "./Timer";
 import { Wheel } from "./Wheel";
 import { Places } from "./Places";
+import { Flights } from "./Flights";
 
 // "?date=2026-12-24" pretends it is that day, for trying the calendar out.
 const offset = (() => {
@@ -183,6 +184,12 @@ export function App() {
                 data-shake={shake === day || undefined}
                 style={place}
                 onClick={() => clickDoor(day)}
+                onContextMenu={(e) => {
+                  // Right click (long press on phones) closes an open door again.
+                  if (!isOpen) return;
+                  e.preventDefault();
+                  setOpened(opened.filter((d) => d !== day));
+                }}
                 aria-label={isOpen ? titleOf(day) : T.door(day)}
               >
                 <span className="door-inside">
@@ -361,7 +368,12 @@ function Surprise({ day, time, season, onClose, onFinish }: {
               {(c.audio || c.video) && <p className="sound-hint"><svg className="sound-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" /></svg>{T.soundOn}</p>}
               {c.kind === "ankunft" && c.arrival && (() => {
                 const a = ARRIVALS.find((x) => x.name === c.arrival)!;
-                return <Arrival name={nameOf(a.name)} ms={arrivalMs(a, season, time)} />;
+                return (
+                  <>
+                    <Arrival name={nameOf(a.name)} ms={arrivalMs(a, season, time)} />
+                    <Flights who={a.name} time={time} />
+                  </>
+                );
               })()}
               {c.kind === "sport" && c.seconds ? (
                 <>

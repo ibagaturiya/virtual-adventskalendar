@@ -682,3 +682,18 @@ main {
 .choco-address { display: inline-block; margin: 0 12px; font-size: 13px; color: var(--quiet); text-underline-offset: 3px; }
 .tease { display: grid; justify-items: center; gap: 4px; margin-bottom: 18px; }
 .tease .surprise-text { margin: 0 0 8px; font-size: clamp(16px, 2.2vw, 20px); color: var(--quiet); }
+
+/* Flights in an arrival door. */
+.flights { width: min(620px, 90vw); margin: 4px 0 16px; text-align: left; font-size: 14px; color: var(--body); }
+.flight { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 14px; border-radius: 14px; background: var(--paper); }
+.flight-no { font-weight: 700; color: var(--ink); }
+.flight-route b { color: var(--ink); }
+.flight-arrow { margin: 0 6px; color: var(--quiet); }
+.flight-day { color: var(--quiet); font-size: 13px; }
+.flight-status { grid-column: 2; justify-self: start; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--stone); }
+.flight-status.air { background: var(--clay); color: var(--paper); }
+.flight-status.landed { background: var(--ink); color: var(--paper); }
+.flight-live { grid-column: 3; justify-self: end; font-size: 12px; color: var(--quiet); text-underline-offset: 3px; }
+.flight-change { margin: 6px 0; padding-left: 14px; font-size: 13px; color: var(--quiet); }
+.flight-note { margin: 6px 0 0; font-size: 12px; color: var(--quiet); text-align: center; }
+@media (max-width: 520px) { .flight { grid-template-columns: 1fr auto; } .flight-route { grid-column: 1 / -1; grid-row: 2; } .flight-status { grid-column: 1; } }
