@@ -1,46 +1,61 @@
-// One challenge behind each door, 1–31 December. Every one starts a timer.
-// `breath`: seconds for in / hold / out / hold, repeated (0 skips a step).
-// `sides`: the timer calls "Seite wechseln" halfway.
+// What is behind each door, 1–31 December. Four kinds:
+//   sport      – starts a timer (`breath`: in / hold / out / hold seconds,
+//                repeated, 0 skips a step; `sides`: "Seite wechseln" halfway)
+//   zusammen   – something we do together
+//   kompliment – just for you
+//   ankunft    – someone arrives; `arrival` names who (see ARRIVALS in App)
+// Days marked "Füller" are placeholders until we have something better.
+export type Kind = "sport" | "zusammen" | "kompliment" | "ankunft";
+
 export type Challenge = {
+  kind: Kind;
   title: string;
   text: string;
-  seconds: number;
+  seconds?: number;
   breath?: [number, number, number, number];
   sides?: boolean;
+  arrival?: string;
+};
+
+export const KIND_LABEL: Record<Kind, string> = {
+  sport: "Sport",
+  zusammen: "Zusammen",
+  kompliment: "Für dich",
+  ankunft: "Ankunft",
 };
 
 export const DAYS: Challenge[] = [
-  { title: "Ankommen", text: "Setz dich bequem hin und folge dem Kreis: langsam ein, langsam aus.", seconds: 64, breath: [4, 0, 4, 0] },
-  { title: "Unterarmstütz", text: "Ellbogen unter die Schultern, Körper wie ein Brett. Bauch fest, weiteratmen.", seconds: 30 },
-  { title: "Baum", text: "Ein Fuß an die Innenseite des anderen Beins, Hände vor der Brust. Blick auf einen festen Punkt.", seconds: 60, sides: true },
-  { title: "Box-Atmung", text: "Ein, halten, aus, halten – je vier Sekunden. So beruhigen sich Navy Seals.", seconds: 96, breath: [4, 4, 4, 4] },
-  { title: "Wandsitz", text: "Rücken an die Wand, Knie im rechten Winkel. Als säßest du auf einem unsichtbaren Stuhl.", seconds: 45 },
-  { title: "Handstand an der Wand", text: "Nikolaus steht Kopf! Hände eine Handbreit vor der Wand, Füße die Wand hochlaufen. Einfacher: Füße auf einen Stuhl.", seconds: 30 },
-  { title: "Herabschauender Hund", text: "Hände und Füße am Boden, Po zur Decke. Fersen sinken lassen, Kopf locker.", seconds: 45 },
-  { title: "Langsame Kniebeugen", text: "Vier Sekunden runter, vier hoch. Knie zeigen in Richtung der Zehen.", seconds: 60 },
-  { title: "4-7-8 Atmung", text: "Vier ein, sieben halten, acht aus. Die Einschlaf-Atmung.", seconds: 76, breath: [4, 7, 8, 0] },
-  { title: "Krieger II", text: "Weiter Ausfallschritt, vorderes Knie gebeugt, Arme lang zur Seite. Blick über die vordere Hand.", seconds: 60, sides: true },
-  { title: "Einbeinstand, Augen zu", text: "Auf einem Bein stehen und die Augen schließen. Schwieriger als es klingt.", seconds: 60, sides: true },
-  { title: "Hampelmann", text: "Springen, Arme hoch, Beine auseinander – und zurück. Warm wird’s garantiert.", seconds: 45 },
-  { title: "Kerzenblick", text: "Lucia-Tag. Schau ruhig in eine Kerzenflamme. Gedanken kommen und gehen lassen.", seconds: 120 },
-  { title: "Kindhaltung", text: "Knie auseinander, Po auf die Fersen, Stirn zum Boden, Arme lang nach vorn.", seconds: 60 },
-  { title: "Seitstütz", text: "Auf einem Unterarm, Hüfte hoch, Körper eine Linie.", seconds: 40, sides: true },
-  { title: "Wechselatmung", text: "Rechtes Nasenloch zu, links ein. Wechseln, rechts aus. Und wieder zurück.", seconds: 120, breath: [4, 0, 4, 0] },
-  { title: "Krähe", text: "Hocke, Hände auf den Boden, Knie an die Oberarme, Gewicht nach vorn. Ein Kissen vor dem Gesicht hilft.", seconds: 30 },
-  { title: "Taube", text: "Ein Bein angewinkelt vor dir, das andere lang nach hinten. Tief in die Hüfte atmen.", seconds: 90, sides: true },
-  { title: "Stille Minute", text: "Augen zu. Zähle alle Geräusche, die du hörst.", seconds: 60 },
-  { title: "Brücke", text: "Rückenlage, Füße aufgestellt, Becken hoch. Schultern bleiben am Boden.", seconds: 45 },
-  { title: "Sonnengruß", text: "Wintersonnenwende – ab morgen wird es heller. Drei langsame Sonnengrüße.", seconds: 180 },
-  { title: "Hohlkörper", text: "Rückenlage, Arme und Beine lang und knapp über dem Boden. Lendenwirbel drückt in den Boden.", seconds: 30 },
-  { title: "Nacken lösen", text: "Ohr Richtung Schulter sinken lassen, die andere Schulter schwer machen.", seconds: 60, sides: true },
-  { title: "Dankbarkeits-Atmung", text: "Frohe Weihnachten! Mit jedem Ausatmen: ein Mensch, dem du dankbar bist.", seconds: 120, breath: [5, 0, 5, 0] },
-  { title: "Drehsitz", text: "Nach dem Festessen: aufrecht sitzen, zur Seite drehen, mit jeder Ausatmung etwas weiter.", seconds: 60, sides: true },
-  { title: "Beine an die Wand", text: "Zweiter Feiertag. Rücken auf den Boden, Beine die Wand hoch. Offiziell nichts tun.", seconds: 180 },
-  { title: "Liegestütze", text: "So viele saubere Liegestütze wie möglich. Auf den Knien zählt auch.", seconds: 60 },
-  { title: "Krieger III", text: "Oberkörper und hinteres Bein bilden eine Linie parallel zum Boden.", seconds: 40, sides: true },
-  { title: "Delfin", text: "Wie der Hund, nur auf den Unterarmen. Die Vorstufe zum Kopfstand.", seconds: 45 },
-  { title: "Kalt duschen", text: "Die letzten 30 Sekunden der Dusche eiskalt. Ruhig weiteratmen.", seconds: 30 },
-  { title: "Handstand-Finale", text: "Silvester! Frei oder an der Wand – zeig dem alten Jahr die Fußsohlen.", seconds: 60 },
+  /* 1 */ { kind: "kompliment", title: "Künstlerin", text: "Du bist eine unglaublich kreative Künstlerin. Alles, was du anfasst, wird schöner." },
+  /* 2 */ { kind: "sport", title: "Meditation", text: "Setz dich bequem hin, Augen zu, und folge dem Kreis: langsam ein, langsam aus.", seconds: 300, breath: [5, 0, 5, 0] },
+  /* 3 Füller */ { kind: "sport", title: "Box-Atmung", text: "Ein, halten, aus, halten – je vier Sekunden.", seconds: 96, breath: [4, 4, 4, 4] },
+  /* 4 */ { kind: "sport", title: "Kniebeugen", text: "Vier Sekunden runter, vier hoch. Knie zeigen in Richtung der Zehen.", seconds: 60 },
+  /* 5 */ { kind: "kompliment", title: "Guter Rat", text: "Du hast immer einen guten Rat. Wer mit dir redet, geht klüger wieder weg." },
+  /* 6 */ { kind: "sport", title: "Handstand", text: "Nikolaus steht Kopf! Hände eine Handbreit vor der Wand, Füße die Wand hochlaufen. Einfacher: Füße auf einen Stuhl.", seconds: 30 },
+  /* 7 */ { kind: "zusammen", title: "Ruf uns an!", text: "Ruf uns heute an – wir machen am Telefon etwas zusammen." },
+  /* 8 Füller */ { kind: "sport", title: "Herabschauender Hund", text: "Hände und Füße am Boden, Po zur Decke. Fersen sinken lassen, Kopf locker.", seconds: 45 },
+  /* 9 */ { kind: "sport", title: "Dehnen", text: "Einmal durch den ganzen Körper: Nacken, Schultern, Rücken, Hüfte, Beine. Langsam, ohne zu wippen.", seconds: 300 },
+  /* 10 */ { kind: "kompliment", title: "Heiße Schokolade", text: "Niemand macht so eine heiße Schokolade wie du. Niemand." },
+  /* 11 Füller */ { kind: "sport", title: "Wandsitz", text: "Rücken an die Wand, Knie im rechten Winkel. Als säßest du auf einem unsichtbaren Stuhl.", seconds: 45 },
+  /* 12 */ { kind: "zusammen", title: "Brettspiel", text: "Heute Abend spielen wir ein Brettspiel. Du darfst aussuchen." },
+  /* 13 Füller */ { kind: "sport", title: "Baum", text: "Ein Fuß an die Innenseite des anderen Beins, Hände vor der Brust. Blick auf einen festen Punkt.", seconds: 60, sides: true },
+  /* 14 */ { kind: "sport", title: "Autogenes Training", text: "Zehn Minuten nur für dich: hinlegen, Augen zu, schwer und warm werden.", seconds: 600 },
+  /* 15 */ { kind: "ankunft", title: "Gleb kommt!", text: "Gleb ist auf dem Weg nach Hause.", arrival: "Gleb" },
+  /* 16 Füller */ { kind: "sport", title: "Kerzenblick", text: "Schau ruhig in eine Kerzenflamme. Gedanken kommen und gehen lassen.", seconds: 120 },
+  /* 17 */ { kind: "kompliment", title: "Massage-Expertin", text: "Deine Massagen sind legendär. Offiziell: Expertin." },
+  /* 18 Füller */ { kind: "sport", title: "Krieger II", text: "Weiter Ausfallschritt, vorderes Knie gebeugt, Arme lang zur Seite. Blick über die vordere Hand.", seconds: 60, sides: true },
+  /* 19 */ { kind: "zusammen", title: "Wald & Schnee", text: "Lass uns heute mit den Hunden in den Wald gehen – in den Schnee." },
+  /* 20 Füller */ { kind: "sport", title: "4-7-8 Atmung", text: "Vier ein, sieben halten, acht aus. Die Einschlaf-Atmung.", seconds: 76, breath: [4, 7, 8, 0] },
+  /* 21 Füller */ { kind: "sport", title: "Sonnengruß", text: "Wintersonnenwende – ab morgen wird es heller. Drei langsame Sonnengrüße.", seconds: 180 },
+  /* 22 */ { kind: "kompliment", title: "Stil", text: "Du hast so einen guten Geschmack – bei Kleidung und bei Farben. Immer." },
+  /* 23 Füller */ { kind: "sport", title: "Beine an die Wand", text: "Rücken auf den Boden, Beine die Wand hoch. Einfach liegen und atmen.", seconds: 180 },
+  /* 24 */ { kind: "kompliment", title: "Unser Herz", text: "Frohe Weihnachten! Ohne dich würde diese Familie auseinanderfallen. Danke, dass du uns zusammenhältst." },
+  /* 25 */ { kind: "zusammen", title: "Küche zu!", text: "Heute kochst du nicht. Den ganzen Tag. Wir kümmern uns." },
+  /* 26 Füller */ { kind: "sport", title: "Drehsitz", text: "Aufrecht sitzen, zur Seite drehen, mit jeder Ausatmung etwas weiter.", seconds: 60, sides: true },
+  /* 27 */ { kind: "ankunft", title: "Ivan kommt!", text: "Ivan ist da – oder fast.", arrival: "Ivan" },
+  /* 28 */ { kind: "zusammen", title: "Liebesfilm", text: "Heute Abend: Decke, Sofa, ein Liebesfilm. Taschentücher bereitlegen." },
+  /* 29 */ { kind: "ankunft", title: "Eloïse kommt!", text: "Heute Abend kommt Eloïse.", arrival: "Eloïse" },
+  /* 30 Füller */ { kind: "sport", title: "Stille Minute", text: "Augen zu. Zähle alle Geräusche, die du hörst.", seconds: 60 },
+  /* 31 */ { kind: "sport", title: "Handstand-Finale", text: "Silvester! Frei oder an der Wand – zeig dem alten Jahr die Fußsohlen.", seconds: 60 },
 ];
 
 // Doors drawn twice as large.

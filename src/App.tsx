@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BIG, DAYS, shuffledOrder } from "./days";
+import { BIG, DAYS, KIND_LABEL, shuffledOrder } from "./days";
 import { Timer } from "./Timer";
 
 // "?date=2026-12-24" pretends it is that day, for trying the calendar out.
@@ -90,7 +90,7 @@ export function App() {
                 key={a.name}
                 name={a.name}
                 since={a.since}
-                ms={Date.parse(`${a.since ? "" : `${season}-`}${a.at}:00+03:00`) - time.getTime()}
+                ms={arrivalMs(a, season, time)}
               />
             ))}
           </div>
@@ -106,7 +106,7 @@ export function App() {
             return (
               <button
                 key={day}
-                className={`door pebble-${(day % 4) + 1}${BIG.has(day) ? " big" : ""}${isToday(day) ? " today" : ""}`}
+                className={`door kind-${DAYS[day - 1].kind} pebble-${(day % 4) + 1}${BIG.has(day) ? " big" : ""}${isToday(day) ? " today" : ""}`}
                 data-state={state}
                 data-shake={toast?.day === day ? toast.text : undefined}
                 style={{ "--i": i } as React.CSSProperties}
@@ -117,7 +117,7 @@ export function App() {
                   {isOpen && (
                     <span className="door-challenge">
                       <span className="door-title">{DAYS[day - 1].title}</span>
-                      <span className="door-meta">{done.includes(day) ? "✓ geschafft" : duration(DAYS[day - 1].seconds)}</span>
+                      <span className="door-meta">{tileMeta(day, done.includes(day))}</span>
                     </span>
                   )}
                 </span>
@@ -132,7 +132,7 @@ export function App() {
       </main>
 
       {toast && <div className="toast" role="status">{toast.text}</div>}
-      <Surprise day={shown} onClose={() => setShown(null)} onFinish={(d) => !done.includes(d) && markDone(d)} />
+      <Surprise day={shown} time={time} season={season} onClose={() => setShown(null)} onFinish={(d) => !done.includes(d) && markDone(d)} />
     </>
   );
 }
@@ -169,6 +169,9 @@ const ARRIVALS = [
   { name: "Eloïse", at: "12-29T23:40" },
 ];
 
+const arrivalMs = (a: (typeof ARRIVALS)[number], season: number, time: Date) =>
+  Date.parse(`${a.since ? "" : `${season}-`}${a.at}:00+03:00`) - time.getTime();
+
 function Arrival({ name, ms, since }: { name: string; ms: number; since?: boolean }) {
   const s = Math.floor(Math.abs(ms) / 1000);
   if (!since && ms <= 0) return <div className="arrival here">{name} ist da!</div>;
@@ -199,10 +202,19 @@ function Arrival({ name, ms, since }: { name: string; ms: number; since?: boolea
   );
 }
 
-const duration = (s: number) => (s < 60 ? `${s} Sek` : `${Math.round(s / 6) / 10} Min`.replace(".", ","));
+const duration = (s: number) =>
+  s < 60 ? `${s} Sek` : s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} Min` : `${s / 60} Min`;
 
-function Surprise({ day, onClose, onFinish }: {
+function tileMeta(day: number, isDone: boolean) {
+  const c = DAYS[day - 1];
+  if (isDone) return c.kind === "zusammen" ? "✓ abgemacht" : "✓ geschafft";
+  return c.kind === "sport" && c.seconds ? duration(c.seconds) : KIND_LABEL[c.kind];
+}
+
+function Surprise({ day, time, season, onClose, onFinish }: {
   day: number | null;
+  time: Date;
+  season: number;
   onClose: () => void;
   onFinish: (day: number) => void;
 }) {
@@ -227,17 +239,38 @@ function Surprise({ day, onClose, onFinish }: {
             <Timer challenge={c} onFinish={() => onFinish(day)} onCancel={onClose} />
           ) : (
             <>
-              <p className="surprise-day">{day}. Dezember</p>
+              <p className="surprise-day">
+                {day}. Dezember · <span className={`kind-tag kind-${c.kind}`}>{KIND_LABEL[c.kind]}</span>
+              </p>
               <h2 className="surprise-title">{c.title}</h2>
               <p className="surprise-text">{c.text}</p>
-              <p className="surprise-meta">
-                {duration(c.seconds)}
-                {c.breath && " · Atemkreis"}
-                {c.sides && " · beide Seiten"}
-              </p>
-              <button className="button" onClick={() => setStarted(true)} autoFocus>
-                Los geht’s
-              </button>
+              {c.kind === "ankunft" && c.arrival && (() => {
+                const a = ARRIVALS.find((x) => x.name === c.arrival)!;
+                return <Arrival name={a.name} ms={arrivalMs(a, season, time)} />;
+              })()}
+              {c.kind === "sport" && c.seconds ? (
+                <>
+                  <p className="surprise-meta">
+                    {duration(c.seconds)}
+                    {c.breath && " · Atemkreis"}
+                    {c.sides && " · beide Seiten"}
+                  </p>
+                  <button className="button" onClick={() => setStarted(true)} autoFocus>
+                    Los geht’s
+                  </button>
+                </>
+              ) : (
+                <button
+                  className="button"
+                  autoFocus
+                  onClick={() => {
+                    if (c.kind === "zusammen") onFinish(day);
+                    onClose();
+                  }}
+                >
+                  {c.kind === "zusammen" ? "Abgemacht!" : c.kind === "kompliment" ? "Danke ♥" : "Juhu!"}
+                </button>
+              )}
             </>
           )}
         </div>

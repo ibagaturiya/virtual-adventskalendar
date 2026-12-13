@@ -384,6 +384,12 @@ main {
 }
 .big .door-title { font-size: clamp(15px, 2.6vw, 22px); }
 .door-meta { font-size: 10px; color: var(--quiet); }
+/* Each kind tints its hollow a little, so the month reads as a mix. */
+.kind-kompliment .door-inside { background: color-mix(in oklab, var(--clay) 22%, var(--line)); }
+.kind-zusammen .door-inside { background: color-mix(in oklab, var(--ink) 10%, var(--line)); }
+.kind-ankunft .door-inside { background: color-mix(in oklab, var(--clay) 45%, var(--line)); }
+.kind-tag { color: var(--clay); }
+.surprise-card .arrival { margin: 4px 0 12px; }
 
 .surprise-title { margin: 0; font: 700 30px / 1.1 var(--wordmark); text-wrap: balance; }
 .surprise-day { font-family: inherit; font-size: 13px; color: var(--quiet); margin: 0; }

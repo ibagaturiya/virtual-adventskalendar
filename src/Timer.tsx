@@ -45,7 +45,7 @@ export function Timer({ challenge, onFinish, onCancel }: {
 }) {
   const { elapsed, running, toggle } = useStopwatch();
   const t = elapsed - LEAD;
-  const total = challenge.seconds;
+  const total = challenge.seconds ?? 0;
   const done = t >= total;
   const remaining = Math.max(0, Math.ceil(total - t));
 
