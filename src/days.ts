@@ -19,12 +19,13 @@ export type Challenge = {
   audio?: string; // file in public/, played along with the timer
   video?: string; // file in public/, plays in the door instead of the timer
   source?: { by: string; url: string }; // credit for someone else's video
+  map?: import("./Places").SetName; // a Yandex map of places (see Places.tsx)
   wheel?: "movies" | "food"; // spin wheel; the choices per language live in i18n
 };
 
 // Keyed by the December date painted on the door.
 export const DAYS: Record<number, Challenge> = {
-  13: { kind: "kompliment", title: "Du machst die beste heiße Schokolade" },
+  13: { kind: "kompliment", title: "Du machst die beste heiße Schokolade", map: "chocolate" },
   14: { kind: "sport", title: "Handstand", seconds: 60 },
   15: { kind: "zusammen", title: "Lass uns ein Brettspiel spielen" },
   16: { kind: "ankunft", title: "Gleb kommt", arrival: "Gleb" },
