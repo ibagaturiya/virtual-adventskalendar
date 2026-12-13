@@ -12,6 +12,9 @@ const offset = (() => {
 })();
 const now = () => new Date(Date.now() + offset);
 
+// "?dev" unlocks every door, for checking all the content.
+const DEV = new URLSearchParams(location.search).has("dev");
+
 function useClock() {
   const [time, setTime] = useState(now);
   useEffect(() => {
@@ -71,7 +74,7 @@ export function App() {
   const [burst, setBurst] = useState<number | null>(null);
   const [toast, setToast] = useState<{ day: number; text: string } | null>(null);
 
-  const unlocked = (day: number) => time >= new Date(season, 11, day);
+  const unlocked = (day: number) => DEV || time >= new Date(season, 11, day);
   const isToday = (day: number) =>
     time.getMonth() === 11 && time.getDate() === day && time.getFullYear() === season;
 
@@ -189,6 +192,7 @@ export function App() {
       </main>
 
       {toast && <div className="toast" role="status">{toast.text}</div>}
+      {DEV && <div className="dev-badge">DEV · alle Türchen offen</div>}
       <Surprise day={shown} time={time} season={season} onClose={() => setShown(null)} onFinish={(d) => !done.includes(d) && markDone(d)} />
     </>
   );
