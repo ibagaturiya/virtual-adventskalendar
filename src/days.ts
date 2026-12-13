@@ -18,6 +18,7 @@ export type Challenge = {
   arrival?: string;
   audio?: string; // file in public/, played along with the timer
   video?: string; // file in public/, plays in the door instead of the timer
+  source?: { by: string; url: string }; // credit for someone else's video
   wheel?: boolean; // spin wheel of films (titles per language in i18n)
 };
 
@@ -28,7 +29,13 @@ export const DAYS: Record<number, Challenge> = {
   15: { kind: "zusammen", title: "Lass uns ein Brettspiel spielen" },
   16: { kind: "ankunft", title: "Gleb kommt", arrival: "Gleb" },
   17: { kind: "kompliment", title: "Du hast immer einen guten Rat" },
-  18: { kind: "sport", title: "Dehnen", seconds: 992, video: "dehnen.mp4" },
+  18: {
+    kind: "sport",
+    title: "Dehnen",
+    seconds: 992,
+    video: "dehnen.mp4",
+    source: { by: "Mady Morrison", url: "https://www.youtube.com/watch?v=g_tea8ZNk5A" },
+  },
   19: { kind: "zusammen", title: "Lass uns einen Liebesfilm schauen", wheel: true },
   20: { kind: "kompliment", title: "Stilvoll\u00a0– guter Geschmack bei Kleidung und Farben" },
   21: { kind: "sport", title: "Meditation", seconds: 900, breath: [5, 0, 5, 0] },

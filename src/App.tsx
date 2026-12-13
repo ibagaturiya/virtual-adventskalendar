@@ -344,6 +344,11 @@ function Surprise({ day, time, season, onClose, onFinish }: {
               onEnded={() => onFinish(day)}
             />
           )}
+          {c.source && started && (
+            <a className="surprise-source" href={c.source.url} target="_blank" rel="noreferrer">
+              {T.videoBy(c.source.by)} · YouTube
+            </a>
+          )}
           {started && c.video ? null : started ? (
             <Timer challenge={{ ...c, title: titleOf(day) }} audio={audio.current} onFinish={() => onFinish(day)} onCancel={onClose} />
           ) : (
@@ -360,6 +365,7 @@ function Surprise({ day, time, season, onClose, onFinish }: {
                 <>
                   <p className="surprise-meta">
                     {duration(c.seconds)}
+                    {c.source && ` · ${T.videoBy(c.source.by)}`}
                     {c.breath && ` · ${T.breath}`}
                     {c.sides && ` · ${T.sides}`}
                   </p>

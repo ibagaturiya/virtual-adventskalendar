@@ -659,3 +659,4 @@ main {
 /* A door with a video plays it big, right in the card. */
 .surprise-card > .surprise-video { max-width: none; width: min(1100px, 90vw, calc(78dvh * 16 / 9)); max-height: 78dvh; border-radius: 20px; background: #000; }
 .surprise-video[hidden] { display: none; }
+.surprise-source { margin-top: 10px; font-size: 13px; color: var(--quiet); text-decoration: underline; text-underline-offset: 3px; }
