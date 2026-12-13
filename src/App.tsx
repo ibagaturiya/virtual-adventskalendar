@@ -84,16 +84,6 @@ export function App() {
           ) : (
             <Countdown ms={target.getTime() - time.getTime()} year={target.getFullYear()} />
           )}
-          <div className="arrivals">
-            {ARRIVALS.map((a) => (
-              <Arrival
-                key={a.name}
-                name={a.name}
-                since={a.since}
-                ms={arrivalMs(a, season, time)}
-              />
-            ))}
-          </div>
           <p className="progress">
             {opened.length} von 31 Türchen geöffnet
           </p>
