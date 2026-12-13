@@ -15,8 +15,8 @@ const offset = (() => {
   return Number.isNaN(fake) ? 0 : fake - Date.now();
 })();
 const now = () => new Date(Date.now() + offset);
-// On the dev server every door opens; add ?date=… to see the real locks.
-const DEV = import.meta.env.DEV && !new URLSearchParams(location.search).has("date");
+// "?dev" opens every door (for trying things out); without it the dates rule.
+const DEV = new URLSearchParams(location.search).has("dev");
 
 function useClock() {
   const [time, setTime] = useState(now);
@@ -82,7 +82,7 @@ export function App() {
     DEV || time.getFullYear() > season || (time.getMonth() === 11 && time.getDate() >= day);
   const [shake, setShake] = useState<number | null>(null);
   const clickDoor = (day: number) => {
-    if (opened.includes(day)) return setShown(day);
+    if (opened.includes(day) && canOpen(day)) return setShown(day);
     if (!canOpen(day)) {
       setShake(day);
       setTimeout(() => setShake((d) => (d === day ? null : d)), 2200);
@@ -94,7 +94,7 @@ export function App() {
   };
 
   // The extra door: closes every door if any is open, else opens them all.
-  const openCount = DOOR_DAYS.filter((d) => opened.includes(d)).length;
+  const openCount = DOOR_DAYS.filter((d) => opened.includes(d) && canOpen(d)).length;
   const anyOpen = openCount > 0;
   const toggleAll = () =>
     setOpened(anyOpen ? [] : DOOR_DAYS.filter(canOpen));
@@ -174,7 +174,7 @@ export function App() {
                   </span>
                 </button>
               );
-            const isOpen = opened.includes(day);
+            const isOpen = opened.includes(day) && canOpen(day);
             const today = time.getMonth() === 11 && time.getDate() === day;
             return (
               <button
