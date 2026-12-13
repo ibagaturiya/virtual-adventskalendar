@@ -127,20 +127,23 @@ body {
 button { color: inherit; font: inherit; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
+/* One screen, no scrolling: the header takes what it needs, the doors the rest. */
 main {
   position: relative;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 48px 24px 72px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 20px;
 }
+.doors-area { flex: 1; min-height: 0; display: grid; place-items: center; }
 
 /* ---------------- Header & countdown ---------------- */
 
-.hero { text-align: center; margin-bottom: 40px; }
+.hero { text-align: center; margin-bottom: 16px; }
 
 .wordmark {
-  margin: 0 0 28px;
-  font: 700 clamp(30px, 6vw, 56px) / 1 var(--wordmark);
+  margin: 0 0 12px;
+  font: 700 clamp(24px, 4.4vw, 44px) / 1 var(--wordmark);
   letter-spacing: -0.02em;
 }
 
@@ -160,8 +163,8 @@ main {
 .countdown-row { display: flex; justify-content: center; gap: 10px; }
 
 .chip {
-  width: clamp(68px, 16vw, 92px);
-  padding: 14px 0 10px;
+  width: clamp(60px, 12vw, 80px);
+  padding: 9px 0 7px;
   display: grid;
   background: var(--stone);
   border-radius: var(--pebble);
@@ -172,7 +175,7 @@ main {
 .chip.pebble-4, .door.pebble-4 { --pebble: var(--pebble-4); }
 
 .chip-value {
-  font: 700 clamp(26px, 6vw, 38px) / 1 var(--wordmark);
+  font: 700 clamp(22px, 4.5vw, 32px) / 1 var(--wordmark);
   font-variant-numeric: tabular-nums;
   animation: tick 0.45s var(--spring);
 }
@@ -200,22 +203,17 @@ main {
 .arrival-time small { margin-left: 2px; font: 600 11px / 1 Geist, sans-serif; color: var(--quiet); }
 .arrival.here { background: var(--clay); color: var(--paper); font: 700 18px / 1.2 var(--wordmark); padding: 16px 22px; }
 
-.countdown-caption, .progress { margin: 14px 0 0; color: var(--quiet); }
+.countdown-caption, .progress { margin: 8px 0 0; color: var(--quiet); }
 .progress { font-size: 13px; }
 .hello { font: 700 clamp(22px, 4vw, 32px) / 1.2 var(--wordmark); margin: 0; }
 
 /* ---------------- Doors ---------------- */
 
-.doors {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  grid-auto-flow: dense;
-  gap: 14px;
-}
+/* Columns, row height and gap are set inline by the layout (layout.ts). */
+.doors { display: grid; grid-auto-flow: dense; }
 
 .door {
   position: relative;
-  aspect-ratio: 1;
   padding: 0;
   border: 0;
   background: none;
@@ -500,8 +498,7 @@ main {
 /* ---------------- Small screens ---------------- */
 
 @media (max-width: 760px) {
-  main { padding: 32px 16px 56px; }
-  .doors { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  main { padding: 16px 12px 12px; }
   .countdown-row { gap: 6px; }
 }
 
@@ -509,3 +506,7 @@ main {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
   .snow { display: none; }
 }
+
+/* The door that opens or closes all the others. */
+.door-all .door-leaf { background: var(--ink); color: var(--paper); }
+.door-all-label { font: 700 clamp(12px, 1.6vw, 16px) / 1 var(--wordmark); text-align: center; }

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { BIG, DAYS, KIND_LABEL, shuffledOrder } from "./days";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { DAYS, KIND_LABEL } from "./days";
+import { GAP, planLayout } from "./layout";
 import { Timer } from "./Timer";
 
 // "?date=2026-12-24" pretends it is that day, for trying the calendar out.
@@ -36,11 +37,11 @@ function useStoredList(key: string) {
       localStorage.setItem(key, JSON.stringify(next));
       return next;
     });
-  const clear = () => {
-    localStorage.setItem(key, "[]");
-    setOpened([]);
+  const set = (next: number[]) => {
+    localStorage.setItem(key, JSON.stringify(next));
+    setOpened(next);
   };
-  return [opened, open, clear] as const;
+  return [opened, open, set] as const;
 }
 
 export function App() {
@@ -48,9 +49,23 @@ export function App() {
   const season = seasonOf(time);
   const target = new Date(season + 1, 0, 1);
   const newYear = time >= target;
-  const [opened, open, closeAll] = useStoredList(`advent:${season}`);
+  const [opened, open, setOpened] = useStoredList(`advent:${season}`);
   const [done, markDone] = useStoredList(`advent:done:${season}`);
-  const [order] = useState(shuffledOrder);
+  const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
+  const [seed, setSeed] = useState(newSeed);
+
+  // The doors get exactly the space left under the header.
+  const areaRef = useRef<HTMLDivElement>(null);
+  const [area, setArea] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = areaRef.current!;
+    const measure = () => setArea({ w: Math.floor(el.clientWidth), h: Math.floor(el.clientHeight) });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const layout = useMemo(() => (area.w ? planLayout(area.w, area.h, seed) : null), [area.w, area.h, seed]);
   const [shown, setShown] = useState<number | null>(null);
   const [burst, setBurst] = useState<number | null>(null);
   const [toast, setToast] = useState<{ day: number; text: string } | null>(null);
@@ -71,6 +86,11 @@ export function App() {
     setTimeout(() => setShown(day), 750);
   };
 
+  // The extra door: closes every door if any is open, else opens all that may be.
+  const anyOpen = opened.length > 0;
+  const toggleAll = () =>
+    setOpened(anyOpen ? [] : Array.from({ length: 31 }, (_, i) => i + 1).filter(unlocked));
+
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(null), 2200);
@@ -83,8 +103,8 @@ export function App() {
       <main>
         <header className="hero">
           <h1 className="wordmark">
-            {/* The title doubles as the way to swing every door shut again. */}
-            <button onClick={closeAll} title="Alle Türchen schließen">
+            {/* The title shuffles the doors into a new arrangement. */}
+            <button onClick={() => setSeed(newSeed())} title="Türchen neu mischen">
               Maschas Adventskalender 2027
             </button>
           </h1>
@@ -99,14 +119,40 @@ export function App() {
 
         </header>
 
-        <section className="doors" aria-label="Türchen">
-          {order.map((day, i) => {
+        <div className="doors-area" ref={areaRef}>
+        {layout && (
+        <section
+          key={seed}
+          className="doors"
+          aria-label="Türchen"
+          style={{
+            gridTemplateColumns: `repeat(${layout.cols}, ${layout.cell}px)`,
+            gridAutoRows: `${layout.cell}px`,
+            gap: GAP,
+          }}
+        >
+          {layout.order.map((day, i) => {
+            if (day === 0)
+              return (
+                <button
+                  key="all"
+                  className="door door-all pebble-2"
+                  data-state="ready"
+                  style={{ "--i": i } as React.CSSProperties}
+                  onClick={toggleAll}
+                  aria-label={anyOpen ? "Alle Türchen schließen" : "Alle Türchen öffnen"}
+                >
+                  <span className="door-leaf">
+                    <span className="door-all-label">{anyOpen ? "alle zu" : "alle auf"}</span>
+                  </span>
+                </button>
+              );
             const isOpen = opened.includes(day);
             const state = isOpen ? "open" : unlocked(day) ? "ready" : "locked";
             return (
               <button
                 key={day}
-                className={`door kind-${DAYS[day - 1].kind} pebble-${(day % 4) + 1}${BIG.has(day) ? " big" : ""}${isToday(day) ? " today" : ""}`}
+                className={`door kind-${DAYS[day - 1].kind} pebble-${(day % 4) + 1}${layout.big.has(day) ? " big" : ""}${isToday(day) ? " today" : ""}`}
                 data-state={state}
                 data-shake={toast?.day === day ? toast.text : undefined}
                 style={{ "--i": i } as React.CSSProperties}
@@ -129,6 +175,8 @@ export function App() {
             );
           })}
         </section>
+        )}
+        </div>
       </main>
 
       {toast && <div className="toast" role="status">{toast.text}</div>}
