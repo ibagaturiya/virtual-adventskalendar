@@ -316,6 +316,7 @@ function Surprise({ day, time, season, onClose, onFinish }: {
   const ref = useRef<HTMLDialogElement>(null);
   const [started, setStarted] = useState(false);
   const audio = useRef<HTMLAudioElement>(undefined);
+  const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     setStarted(false);
     if (day) ref.current?.showModal();
@@ -331,14 +332,26 @@ function Surprise({ day, time, season, onClose, onFinish }: {
     >
       {c && day && (
         <div className="surprise-card">
-          {started ? (
+          {c.video && (
+            <video
+              ref={video}
+              className="surprise-video"
+              src={import.meta.env.BASE_URL + c.video}
+              hidden={!started}
+              controls
+              playsInline
+              preload="metadata"
+              onEnded={() => onFinish(day)}
+            />
+          )}
+          {started && c.video ? null : started ? (
             <Timer challenge={{ ...c, title: titleOf(day) }} audio={audio.current} onFinish={() => onFinish(day)} onCancel={onClose} />
           ) : (
             <>
               <h2 className="surprise-title">{titleOf(day)}</h2>
               {textOf(day) && <p className="surprise-text">{textOf(day)}</p>}
               {c.wheel && <Wheel items={T.movies} />}
-              {c.audio && <p className="sound-hint"><svg className="sound-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" /></svg>{T.soundOn}</p>}
+              {(c.audio || c.video) && <p className="sound-hint"><svg className="sound-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" /></svg>{T.soundOn}</p>}
               {c.kind === "ankunft" && c.arrival && (() => {
                 const a = ARRIVALS.find((x) => x.name === c.arrival)!;
                 return <Arrival name={nameOf(a.name)} ms={arrivalMs(a, season, time)} />;
@@ -357,6 +370,7 @@ function Surprise({ day, time, season, onClose, onFinish }: {
                       // Started inside the tap, so phones allow the sound.
                       audio.current = c.audio ? new Audio(import.meta.env.BASE_URL + c.audio) : undefined;
                       audio.current?.play();
+                      video.current?.play();
                       setStarted(true);
                     }}
                   >

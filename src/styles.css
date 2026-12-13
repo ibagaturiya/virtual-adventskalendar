@@ -655,3 +655,7 @@ main {
 .sound-icon { width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin-right: 0.3em; fill: currentColor; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sound-hint { display: inline-flex; align-items: center; margin: 0 0 12px; padding: 8px 14px; border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 600; }
 .sound-hint .sound-icon { width: 1.4em; height: 1.4em; }
+
+/* A door with a video plays it big, right in the card. */
+.surprise-card > .surprise-video { max-width: none; width: min(1100px, 90vw, calc(78dvh * 16 / 9)); max-height: 78dvh; border-radius: 20px; background: #000; }
+.surprise-video[hidden] { display: none; }
