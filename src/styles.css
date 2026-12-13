@@ -386,6 +386,9 @@ main {
 .door[data-state="open"] .door-number { opacity: 0; }
 .door[data-state="locked"] .door-number { color: var(--quiet); }
 .door[data-state="locked"] { cursor: default; }
+.door[data-state="locked"] .door-leaf { opacity: 0.55; }
+/* Today's door wears a ring, so it is the one to find. */
+.door.today[data-state="ready"] .door-leaf { box-shadow: inset 0 0 0 3px var(--ink); }
 .door[data-shake] .door-leaf { animation: shake 0.5s var(--ease); }
 
 /* Today's door wears a small clay ribbon dot. */

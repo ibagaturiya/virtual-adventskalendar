@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { DAYS, DOOR_DAYS, doorNumber } from "./days";
+import { DAYS, DOOR_DAYS } from "./days";
 import { GAP, planLayout } from "./layout";
 import { nextPalette } from "./palettes";
 import { Timer } from "./Timer";
@@ -50,8 +50,8 @@ export function App() {
   const season = seasonOf(time);
   const target = new Date(season + 1, 0, 1);
   const newYear = time >= target;
-  const [opened, open, setOpened] = useStoredList(`advent:doors:${season}`);
-  const [done, markDone] = useStoredList(`advent:doors-done:${season}`);
+  const [opened, open, setOpened] = useStoredList(`advent:dates:${season}`);
+  const [done, markDone] = useStoredList(`advent:dates-done:${season}`);
   const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
   const [seed, setSeed] = useState(newSeed);
 
@@ -70,9 +70,17 @@ export function App() {
   const [shown, setShown] = useState<number | null>(null);
   const [burst, setBurst] = useState<number | null>(null);
 
-  // No dates: every door can be opened any time.
+  // A door opens from its December date on (January: all of them).
+  const canOpen = (day: number) =>
+    time.getFullYear() > season || (time.getMonth() === 11 && time.getDate() >= day);
+  const [shake, setShake] = useState<number | null>(null);
   const clickDoor = (day: number) => {
     if (opened.includes(day)) return setShown(day);
+    if (!canOpen(day)) {
+      setShake(day);
+      setTimeout(() => setShake((d) => (d === day ? null : d)), 2200);
+      return;
+    }
     open(day);
     setBurst(day);
     setTimeout(() => setShown(day), 750);
@@ -82,7 +90,7 @@ export function App() {
   const openCount = DOOR_DAYS.filter((d) => opened.includes(d)).length;
   const anyOpen = openCount > 0;
   const toggleAll = () =>
-    setOpened(anyOpen ? [] : DOOR_DAYS);
+    setOpened(anyOpen ? [] : DOOR_DAYS.filter(canOpen));
 
   return (
     <>
@@ -107,7 +115,9 @@ export function App() {
             <Countdown ms={target.getTime() - time.getTime()} year={target.getFullYear()} />
           )}
           <p className="progress">
-            {openCount} von {DOOR_DAYS.length} Türchen geöffnet
+            {shake
+              ? `Türchen ${shake} öffnet am ${shake}. Dezember`
+              : `${openCount} von ${DOOR_DAYS.length} Türchen geöffnet`}
           </p>
 
         </header>
@@ -143,14 +153,16 @@ export function App() {
                 </button>
               );
             const isOpen = opened.includes(day);
+            const today = time.getMonth() === 11 && time.getDate() === day;
             return (
               <button
                 key={day}
-                className={`door kind-${DAYS[day].kind} pebble-${(day % 4) + 1}${big ? " big" : ""}`}
-                data-state={isOpen ? "open" : "ready"}
+                className={`door kind-${DAYS[day].kind} pebble-${(day % 4) + 1}${big ? " big" : ""}${today ? " today" : ""}`}
+                data-state={isOpen ? "open" : canOpen(day) ? "ready" : "locked"}
+                data-shake={shake === day || undefined}
                 style={place}
                 onClick={() => clickDoor(day)}
-                aria-label={isOpen ? DAYS[day].title : `Türchen ${doorNumber(day)}`}
+                aria-label={isOpen ? DAYS[day].title : `Türchen ${day}`}
               >
                 <span className="door-inside">
                   {isOpen && (
@@ -161,7 +173,7 @@ export function App() {
                   )}
                 </span>
                 <span className="door-leaf">
-                  <span className="door-number">{doorNumber(day)}</span>
+                  <span className="door-number">{day}</span>
                 </span>
                 {burst === day && <Burst onDone={() => setBurst(null)} />}
               </button>
