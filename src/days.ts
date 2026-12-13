@@ -45,3 +45,8 @@ const LIST: Challenge[] = [
 
 export const DAYS: Record<number, Challenge> = Object.fromEntries(LIST.map((c, i) => [i + 1, c]));
 export const DOOR_DAYS = LIST.map((_, i) => i + 1);
+
+// The number painted on each closed door (by id). Mixed up on purpose, so a
+// number gives nothing away about what is behind it.
+const NUMBERS = [12, 4, 17, 9, 1, 15, 6, 19, 3, 11, 8, 14, 2, 18, 10, 5, 16, 7, 13];
+export const doorNumber = (id: number) => NUMBERS[id - 1];

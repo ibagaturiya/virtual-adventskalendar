@@ -369,7 +369,6 @@ main {
   backface-visibility: hidden;
 }
 .big .door-number { font-size: clamp(44px, 7vw, 72px); }
-.door-star { width: 22%; max-width: 40px; fill: var(--line); }
 
 .door[data-state="ready"] .door-leaf { animation: breathe 3.2s ease-in-out infinite; }
 .door[data-state="ready"]:hover .door-leaf {

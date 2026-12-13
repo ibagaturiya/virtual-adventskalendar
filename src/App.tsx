@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { DAYS, DOOR_DAYS } from "./days";
+import { DAYS, DOOR_DAYS, doorNumber } from "./days";
 import { GAP, planLayout } from "./layout";
 import { nextPalette } from "./palettes";
 import { Timer } from "./Timer";
@@ -150,7 +150,7 @@ export function App() {
                 data-state={isOpen ? "open" : "ready"}
                 style={place}
                 onClick={() => clickDoor(day)}
-                aria-label={isOpen ? DAYS[day].title : "Türchen"}
+                aria-label={isOpen ? DAYS[day].title : `Türchen ${doorNumber(day)}`}
               >
                 <span className="door-inside">
                   {isOpen && (
@@ -161,9 +161,7 @@ export function App() {
                   )}
                 </span>
                 <span className="door-leaf">
-                  <svg className="door-star" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 3c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z" />
-                  </svg>
+                  <span className="door-number">{doorNumber(day)}</span>
                 </span>
                 {burst === day && <Burst onDone={() => setBurst(null)} />}
               </button>
