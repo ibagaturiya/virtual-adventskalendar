@@ -710,3 +710,4 @@ main {
 }
 .tester input { width: min(320px, 50vw); accent-color: var(--clay); }
 .tester b { min-width: 52px; text-align: right; }
+main.with-tester { padding-bottom: 76px; }

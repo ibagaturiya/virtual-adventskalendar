@@ -115,7 +115,7 @@ export function App() {
   return (
     <>
       <Snow />
-      <main>
+      <main className={TESTER ? "with-tester" : undefined}>
         <header className="hero">
           <h1 className="wordmark">
             {/* The title shuffles the doors and picks a new colour. */}
