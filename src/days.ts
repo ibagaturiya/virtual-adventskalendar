@@ -19,7 +19,7 @@ export type Challenge = {
   audio?: string; // file in public/, played along with the timer
   video?: string; // file in public/, plays in the door instead of the timer
   source?: { by: string; url: string }; // credit for someone else's video
-  wheel?: boolean; // spin wheel of films (titles per language in i18n)
+  wheel?: "movies" | "food"; // spin wheel; the choices per language live in i18n
 };
 
 // Keyed by the December date painted on the door.
@@ -36,7 +36,7 @@ export const DAYS: Record<number, Challenge> = {
     video: "dehnen.mp4",
     source: { by: "Mady Morrison", url: "https://www.youtube.com/watch?v=g_tea8ZNk5A" },
   },
-  19: { kind: "zusammen", title: "Lass uns einen Liebesfilm schauen", wheel: true },
+  19: { kind: "zusammen", title: "Lass uns einen Liebesfilm schauen", wheel: "movies" },
   20: { kind: "kompliment", title: "Stilvoll\u00a0– guter Geschmack bei Kleidung und Farben" },
   21: { kind: "sport", title: "Meditation", seconds: 900, breath: [5, 0, 5, 0] },
   22: { kind: "zusammen", title: "Lass uns heute mit den Hunden in den Wald gehen\u00a0– in den Schnee?" },
@@ -45,7 +45,7 @@ export const DAYS: Record<number, Challenge> = {
   25: { kind: "kompliment", title: "Du bist eine großartige, kreative Künstlerin" },
   26: { kind: "sport", title: "Ruf uns an\u00a0– wir machen am Telefon etwas zusammen" },
   27: { kind: "ankunft", title: "Ivan kommt", arrival: "Ivan" },
-  28: { kind: "zusammen", title: "Du kochst heute den ganzen Tag nicht", text: "Savva, Gleb, Papa und Ivan kochen\u00a0– du probierst nur." },
+  28: { kind: "zusammen", title: "Du kochst heute den ganzen Tag nicht", text: "Savva, Gleb, Papa und Ivan kochen\u00a0– du probierst nur.", wheel: "food" },
   29: { kind: "ankunft", title: "Eloïse kommt", arrival: "Eloïse" },
   30: { kind: "sport", title: "Beugen", seconds: 900 },
   31: { kind: "sport", title: "Autogenes Training", seconds: 958, audio: "autogenes-training.mp3" },
