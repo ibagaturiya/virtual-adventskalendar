@@ -36,7 +36,11 @@ function useStoredList(key: string) {
       localStorage.setItem(key, JSON.stringify(next));
       return next;
     });
-  return [opened, open] as const;
+  const clear = () => {
+    localStorage.setItem(key, "[]");
+    setOpened([]);
+  };
+  return [opened, open, clear] as const;
 }
 
 export function App() {
@@ -44,7 +48,7 @@ export function App() {
   const season = seasonOf(time);
   const target = new Date(season + 1, 0, 1);
   const newYear = time >= target;
-  const [opened, open] = useStoredList(`advent:${season}`);
+  const [opened, open, closeAll] = useStoredList(`advent:${season}`);
   const [done, markDone] = useStoredList(`advent:done:${season}`);
   const [order] = useState(shuffledOrder);
   const [shown, setShown] = useState<number | null>(null);
@@ -87,6 +91,11 @@ export function App() {
           <p className="progress">
             {opened.length} von 31 Türchen geöffnet
           </p>
+          {opened.length > 0 && (
+            <button className="button ghost small" onClick={closeAll}>
+              Alle Türchen schließen
+            </button>
+          )}
         </header>
 
         <section className="doors" aria-label="Türchen">
@@ -107,7 +116,7 @@ export function App() {
                   {isOpen && (
                     <span className="door-challenge">
                       <span className="door-title">{DAYS[day - 1].title}</span>
-                      <span className="door-meta">{tileMeta(day, done.includes(day))}</span>
+                      <span className="door-meta">{tileMeta(day, done.includes(day), season, time)}</span>
                     </span>
                   )}
                 </span>
@@ -195,8 +204,17 @@ function Arrival({ name, ms, since }: { name: string; ms: number; since?: boolea
 const duration = (s: number) =>
   s < 60 ? `${s} Sek` : s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} Min` : `${s / 60} Min`;
 
-function tileMeta(day: number, isDone: boolean) {
+function tileMeta(day: number, isDone: boolean, season: number, time: Date) {
   const c = DAYS[day - 1];
+  if (c.kind === "ankunft" && c.arrival) {
+    const a = ARRIVALS.find((x) => x.name === c.arrival)!;
+    const s = Math.floor(arrivalMs(a, season, time) / 1000);
+    if (s <= 0) return `${a.name} ist da!`;
+    const hms = [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
+      .map((n) => String(n).padStart(2, "0"))
+      .join(":");
+    return <span className="door-countdown">{s >= 86400 && `${Math.floor(s / 86400)}T `}{hms}</span>;
+  }
   if (isDone) return c.kind === "zusammen" ? "✓ abgemacht" : "✓ geschafft";
   return c.kind === "sport" && c.seconds ? duration(c.seconds) : KIND_LABEL[c.kind];
 }
@@ -263,6 +281,9 @@ function Surprise({ day, time, season, onClose, onFinish }: {
               )}
             </>
           )}
+          <button className="surprise-close" onClick={onClose} aria-label="Schließen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
         </div>
       )}
     </dialog>

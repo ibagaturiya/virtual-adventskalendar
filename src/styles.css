@@ -324,31 +324,56 @@ main {
 
 /* ---------------- Surprise dialog ---------------- */
 
+/* An opened door fills the whole screen. */
 .surprise {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 12px;
   border: 0;
-  padding: 0;
   background: none;
   color: var(--ink);
-  max-width: min(420px, 90vw);
 }
 .surprise::backdrop {
-  background: rgb(0 0 0 / 0.35);
-  backdrop-filter: blur(6px);
+  background: var(--paper);
   animation: fade 0.3s var(--ease);
 }
 .surprise-card {
+  position: relative;
+  height: 100%;
   display: grid;
+  align-content: center;
   justify-items: center;
-  gap: 10px;
-  padding: 40px 32px 28px;
+  gap: 16px;
+  padding: 64px 24px 48px;
   text-align: center;
-  background: var(--paper);
-  border-radius: 60px 110px 70px 120px / 100px 64px 110px 70px;
+  background: var(--stone);
+  border-radius: var(--pebble-1);
+  overflow: auto;
   animation: card-in 0.6s var(--spring);
 }
+.surprise-card > * { max-width: 640px; }
+.surprise-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--pebble-round, 50%);
+  background: var(--paper);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease);
+}
+.surprise-close:hover { transform: rotate(90deg); }
+.surprise-close svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .surprise-emoji { font-size: 84px; line-height: 1; animation: emoji-rise 0.8s 0.15s var(--spring) both; }
 .surprise-day { margin: 8px 0 0; font: 700 22px / 1 var(--wordmark); }
-.surprise-text { margin: 0 0 12px; font-weight: 500; font-size: 17px; color: var(--body); text-wrap: balance; }
+.surprise-text { margin: 0 0 12px; font-weight: 500; font-size: clamp(18px, 2.6vw, 24px); color: var(--body); text-wrap: balance; }
 
 .button {
   height: 48px;
@@ -365,7 +390,7 @@ main {
 .button:active { transform: scale(0.97); }
 
 @keyframes card-in {
-  from { opacity: 0; transform: scale(0.7) rotate(-4deg); }
+  from { opacity: 0; transform: scale(0.6); border-radius: 50%; }
 }
 @keyframes fade { from { opacity: 0; } }
 
@@ -389,31 +414,33 @@ main {
 .kind-zusammen .door-inside { background: color-mix(in oklab, var(--ink) 10%, var(--line)); }
 .kind-ankunft .door-inside { background: color-mix(in oklab, var(--clay) 45%, var(--line)); }
 .kind-tag { color: var(--clay); }
+.door-countdown { font: 700 clamp(11px, 1.5vw, 14px) / 1.2 var(--wordmark); font-variant-numeric: tabular-nums; color: var(--ink); }
+.big .door-countdown { font-size: clamp(16px, 2.6vw, 24px); }
 .surprise-card .arrival { margin: 4px 0 12px; }
 
-.surprise-title { margin: 0; font: 700 30px / 1.1 var(--wordmark); text-wrap: balance; }
+.surprise-title { margin: 0; font: 700 clamp(36px, 8vw, 72px) / 1.05 var(--wordmark); text-wrap: balance; }
 .surprise-day { font-family: inherit; font-size: 13px; color: var(--quiet); margin: 0; }
 .surprise-meta { margin: -4px 0 8px; font-size: 13px; color: var(--quiet); }
 
 .timer { display: grid; justify-items: center; gap: 18px; }
-.timer-dial { position: relative; width: 240px; aspect-ratio: 1; display: grid; place-items: center; }
+.timer-dial { position: relative; width: min(340px, 78vw); aspect-ratio: 1; display: grid; place-items: center; }
 .timer-dial svg { position: absolute; inset: 0; transform: rotate(-90deg); }
 .timer-track, .timer-progress { fill: none; stroke-width: 10; stroke-linecap: round; }
-.timer-track { stroke: var(--stone); }
+.timer-track { stroke: var(--line); }
 .timer-progress { stroke: var(--clay); transition: stroke-dashoffset 0.12s linear; }
 .timer-blob {
   position: absolute;
   inset: 28px;
-  border-radius: var(--pebble-1);
-  background: var(--stone);
+  border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%;
+  background: var(--paper);
   transition-property: transform;
   transition-timing-function: ease-in-out;
   animation: blob-morph 9s ease-in-out infinite alternate;
 }
-@keyframes blob-morph { to { border-radius: var(--pebble-3); } }
+@keyframes blob-morph { to { border-radius: 55% 45% 47% 53% / 45% 55% 47% 53%; } }
 .timer-readout { position: relative; display: grid; justify-items: center; gap: 6px; }
 .timer-big {
-  font: 700 54px / 1 var(--wordmark);
+  font: 700 clamp(54px, 10vw, 76px) / 1 var(--wordmark);
   font-variant-numeric: tabular-nums;
   animation: tick 0.45s var(--spring);
 }
@@ -421,6 +448,8 @@ main {
 .timer-done { margin: 12px 0 0; font: 700 40px / 1 var(--wordmark); color: var(--clay); animation: card-in 0.6s var(--spring); }
 .timer-actions { display: flex; gap: 10px; }
 .button.ghost { background: var(--stone); color: var(--ink); }
+.surprise-card .button.ghost { background: var(--paper); }
+.button.small { height: 36px; padding: 0 16px; margin-top: 12px; font-size: 13px; }
 
 /* ---------------- Toast ---------------- */
 
