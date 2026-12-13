@@ -30,10 +30,10 @@ const LIST: Challenge[] = [
   { kind: "ankunft", title: "Ivan kommt", arrival: "Ivan" },
   { kind: "ankunft", title: "Eloïse kommt", arrival: "Eloïse" },
 
-  { kind: "sport", title: "Handstand", seconds: 30 },
-  { kind: "sport", title: "Meditation", seconds: 300, breath: [5, 0, 5, 0] },
-  { kind: "sport", title: "Beugen", seconds: 60 },
-  { kind: "sport", title: "Dehnen", seconds: 300 },
+  { kind: "sport", title: "Handstand", seconds: 60 },
+  { kind: "sport", title: "Meditation", seconds: 900, breath: [5, 0, 5, 0] },
+  { kind: "sport", title: "Beugen", seconds: 900 },
+  { kind: "sport", title: "Dehnen", seconds: 900 },
   { kind: "sport", title: "Ruf uns an – wir machen am Telefon etwas zusammen" },
   { kind: "sport", title: "Autogenes Training", text: "Video, 10 Minuten", seconds: 600 },
 
