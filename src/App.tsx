@@ -12,9 +12,6 @@ const offset = (() => {
 })();
 const now = () => new Date(Date.now() + offset);
 
-// "?dev" unlocks every door, for checking all the content.
-const DEV = new URLSearchParams(location.search).has("dev");
-
 function useClock() {
   const [time, setTime] = useState(now);
   useEffect(() => {
@@ -53,8 +50,8 @@ export function App() {
   const season = seasonOf(time);
   const target = new Date(season + 1, 0, 1);
   const newYear = time >= target;
-  const [opened, open, setOpened] = useStoredList(`advent:${season}`);
-  const [done, markDone] = useStoredList(`advent:done:${season}`);
+  const [opened, open, setOpened] = useStoredList(`advent:doors:${season}`);
+  const [done, markDone] = useStoredList(`advent:doors-done:${season}`);
   const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
   const [seed, setSeed] = useState(newSeed);
 
@@ -72,35 +69,20 @@ export function App() {
   const layout = useMemo(() => (area.w ? planLayout(area.w, area.h, seed, DOOR_DAYS) : null), [area.w, area.h, seed]);
   const [shown, setShown] = useState<number | null>(null);
   const [burst, setBurst] = useState<number | null>(null);
-  const [toast, setToast] = useState<{ day: number; text: string } | null>(null);
 
-  const unlocked = (day: number) => DEV || time >= new Date(season, 11, day);
-  const isToday = (day: number) =>
-    time.getMonth() === 11 && time.getDate() === day && time.getFullYear() === season;
-
+  // No dates: every door can be opened any time.
   const clickDoor = (day: number) => {
     if (opened.includes(day)) return setShown(day);
-    if (!unlocked(day)) {
-      const days = Math.ceil((new Date(season, 11, day).getTime() - time.getTime()) / 864e5);
-      setToast({ day, text: days === 1 ? "Morgen ist es so weit." : `Noch ${days} Tage Geduld.` });
-      return;
-    }
     open(day);
     setBurst(day);
     setTimeout(() => setShown(day), 750);
   };
 
-  // The extra door: closes every door if any is open, else opens all that may be.
+  // The extra door: closes every door if any is open, else opens them all.
   const openCount = DOOR_DAYS.filter((d) => opened.includes(d)).length;
   const anyOpen = openCount > 0;
   const toggleAll = () =>
-    setOpened(anyOpen ? [] : DOOR_DAYS.filter(unlocked));
-
-  useEffect(() => {
-    if (!toast) return;
-    const id = setTimeout(() => setToast(null), 2200);
-    return () => clearTimeout(id);
-  }, [toast]);
+    setOpened(anyOpen ? [] : DOOR_DAYS);
 
   return (
     <>
@@ -161,16 +143,14 @@ export function App() {
                 </button>
               );
             const isOpen = opened.includes(day);
-            const state = isOpen ? "open" : unlocked(day) ? "ready" : "locked";
             return (
               <button
                 key={day}
-                className={`door kind-${DAYS[day].kind} pebble-${(day % 4) + 1}${big ? " big" : ""}${isToday(day) ? " today" : ""}`}
-                data-state={state}
-                data-shake={toast?.day === day ? toast.text : undefined}
+                className={`door kind-${DAYS[day].kind} pebble-${(day % 4) + 1}${big ? " big" : ""}`}
+                data-state={isOpen ? "open" : "ready"}
                 style={place}
                 onClick={() => clickDoor(day)}
-                aria-label={`Türchen ${day}${state === "locked" ? ", noch verschlossen" : ""}`}
+                aria-label={isOpen ? DAYS[day].title : "Türchen"}
               >
                 <span className="door-inside">
                   {isOpen && (
@@ -181,7 +161,9 @@ export function App() {
                   )}
                 </span>
                 <span className="door-leaf">
-                  <span className="door-number">{day}</span>
+                  <svg className="door-star" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z" />
+                  </svg>
                 </span>
                 {burst === day && <Burst onDone={() => setBurst(null)} />}
               </button>
@@ -192,8 +174,6 @@ export function App() {
         </div>
       </main>
 
-      {toast && <div className="toast" role="status">{toast.text}</div>}
-      {DEV && <div className="dev-badge">DEV · alle Türchen offen</div>}
       <Surprise day={shown} time={time} season={season} onClose={() => setShown(null)} onFinish={(d) => !done.includes(d) && markDone(d)} />
     </>
   );
@@ -278,7 +258,7 @@ function tileMeta(day: number, isDone: boolean, season: number, time: Date) {
       .join(":");
     return <span className="door-countdown">{s >= 86400 && `${Math.floor(s / 86400)}T `}{hms}</span>;
   }
-  if (isDone) return c.kind === "zusammen" ? "✓ abgemacht" : "✓ geschafft";
+  if (isDone) return c.seconds ? "✓ geschafft" : "✓ abgemacht";
   return c.kind === "sport" && c.seconds ? duration(c.seconds) : KIND_LABEL[c.kind];
 }
 
@@ -311,10 +291,10 @@ function Surprise({ day, time, season, onClose, onFinish }: {
           ) : (
             <>
               <p className="surprise-day">
-                {day}. Dezember · <span className={`kind-tag kind-${c.kind}`}>{KIND_LABEL[c.kind]}</span>
+                <span className={`kind-tag kind-${c.kind}`}>{KIND_LABEL[c.kind]}</span>
               </p>
               <h2 className="surprise-title">{c.title}</h2>
-              <p className="surprise-text">{c.text}</p>
+              {c.text && <p className="surprise-text">{c.text}</p>}
               {c.kind === "ankunft" && c.arrival && (() => {
                 const a = ARRIVALS.find((x) => x.name === c.arrival)!;
                 return <Arrival name={a.name} ms={arrivalMs(a, season, time)} />;
@@ -335,11 +315,11 @@ function Surprise({ day, time, season, onClose, onFinish }: {
                   className="button"
                   autoFocus
                   onClick={() => {
-                    if (c.kind === "zusammen") onFinish(day);
+                    if (c.kind === "zusammen" || c.kind === "sport") onFinish(day);
                     onClose();
                   }}
                 >
-                  {c.kind === "zusammen" ? "Abgemacht!" : c.kind === "kompliment" ? "Danke ♥" : "Juhu!"}
+                  {c.kind === "kompliment" ? "Danke ♥" : c.kind === "ankunft" ? "Juhu!" : "Abgemacht!"}
                 </button>
               )}
             </>

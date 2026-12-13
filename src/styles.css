@@ -311,6 +311,7 @@ main {
   border: 0;
   background: none;
   cursor: pointer;
+  container-type: size;
   /* Seen from the hinge side, so a swinging door stays inside its own tile. */
   perspective: 1400px;
   perspective-origin: 0% 50%;
@@ -360,6 +361,7 @@ main {
   backface-visibility: hidden;
 }
 .big .door-number { font-size: clamp(44px, 7vw, 72px); }
+.door-star { width: 22%; max-width: 40px; fill: var(--line); }
 
 .door[data-state="ready"] .door-leaf { animation: breathe 3.2s ease-in-out infinite; }
 .door[data-state="ready"]:hover .door-leaf {
@@ -507,11 +509,15 @@ main {
   animation: emoji-rise 0.7s 0.25s var(--spring) both;
 }
 .door-title {
-  font: 700 clamp(10px, 1.3vw, 12px) / 1.15 var(--wordmark);
+  /* Sized to the door; long lines stop with "…" (the card shows them whole). */
+  font: 700 clamp(10px, 11cqmin, 20px) / 1.15 var(--wordmark);
   text-wrap: balance;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
 }
-.big .door-title { font-size: clamp(15px, 2.6vw, 22px); }
-.door-meta { font-size: 10px; color: var(--quiet); }
+.door-meta { font-size: clamp(9px, 7cqmin, 12px); color: var(--quiet); }
 /* Each kind tints its hollow a little, so the month reads as a mix. */
 .kind-kompliment .door-inside { background: color-mix(in oklab, var(--clay) 22%, var(--line)); }
 .kind-zusammen .door-inside { background: color-mix(in oklab, var(--ink) 10%, var(--line)); }
@@ -603,14 +609,4 @@ main {
 .door-all .door-leaf { background: var(--ink); color: var(--paper); }
 .door-all-label { font: 700 clamp(12px, 1.6vw, 16px) / 1 var(--wordmark); text-align: center; }
 
-.dev-badge {
-  position: fixed;
-  bottom: 6px;
-  left: 6px;
-  padding: 4px 10px;
-  border-radius: var(--pebble-control);
-  background: var(--clay);
-  color: var(--paper);
-  font-size: 11px;
-  z-index: 3;
-}
+
