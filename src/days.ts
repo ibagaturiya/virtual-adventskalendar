@@ -16,6 +16,7 @@ export type Challenge = {
   breath?: [number, number, number, number];
   sides?: boolean;
   arrival?: string;
+  audio?: string; // file in public/, played along with the timer
 };
 
 // Keyed by the December date painted on the door.
@@ -38,6 +39,6 @@ export const DAYS: Record<number, Challenge> = {
   28: { kind: "kompliment", title: "Massage-Expertin" },
   29: { kind: "ankunft", title: "Eloïse kommt", arrival: "Eloïse" },
   30: { kind: "sport", title: "Beugen", seconds: 900 },
-  31: { kind: "sport", title: "Autogenes Training", text: "Video, 10 Minuten", seconds: 600 },
+  31: { kind: "sport", title: "Autogenes Training", seconds: 958, audio: "autogenes-training.mp3" },
 };
 export const DOOR_DAYS = Object.keys(DAYS).map(Number);

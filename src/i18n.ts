@@ -40,6 +40,7 @@ const de = {
   ready: "Bereit?",
   go: "Los!",
   hold: "Halten",
+  listen: "Zuhören",
   steps: ["Einatmen", "Halten", "Ausatmen", "Halten"],
   side1: "Erste Seite",
   switchSide: "Seite wechseln!",
@@ -82,6 +83,7 @@ const en: Dict = {
   ready: "Ready?",
   go: "Go!",
   hold: "Hold",
+  listen: "Listen",
   steps: ["Breathe in", "Hold", "Breathe out", "Hold"],
   side1: "First side",
   switchSide: "Switch sides!",
@@ -113,7 +115,7 @@ const en: Dict = {
     30: "Forward bends",
     31: "Autogenic training",
   },
-  texts: { 31: "Video, 10 minutes" },
+  texts: {},
   names: {},
 };
 
@@ -143,6 +145,7 @@ const es: Dict = {
   ready: "¿Lista?",
   go: "¡Ya!",
   hold: "Aguanta",
+  listen: "Escucha",
   steps: ["Inhala", "Aguanta", "Exhala", "Aguanta"],
   side1: "Primer lado",
   switchSide: "¡Cambia de lado!",
@@ -174,7 +177,7 @@ const es: Dict = {
     30: "Flexiones hacia delante",
     31: "Entrenamiento autógeno",
   },
-  texts: { 31: "Vídeo, 10 minutos" },
+  texts: {},
   names: {},
 };
 
@@ -204,6 +207,7 @@ const gsw: Dict = {
   ready: "Parat?",
   go: "Los!",
   hold: "Hebe",
+  listen: "Lose",
   steps: ["Iischnuufe", "Hebe", "Usschnuufe", "Hebe"],
   side1: "Erschti Siite",
   switchSide: "Siite wächsle!",
@@ -235,7 +239,7 @@ const gsw: Dict = {
     30: "Vorebüüge",
     31: "Autogens Training",
   },
-  texts: { 31: "Video, 10 Minute" },
+  texts: {},
   names: {},
 };
 
@@ -265,6 +269,7 @@ const ru: Dict = {
   ready: "Готова?",
   go: "Старт!",
   hold: "Держи",
+  listen: "Слушай",
   steps: ["Вдох", "Задержка", "Выдох", "Задержка"],
   side1: "Первая сторона",
   switchSide: "Смени сторону!",
@@ -296,7 +301,7 @@ const ru: Dict = {
     30: "Наклоны",
     31: "Аутогенная тренировка",
   },
-  texts: { 31: "Видео, 10 минут" },
+  texts: {},
   names: { Gleb: "Глеб", Ivan: "Иван", Eloïse: "Элоиза" },
 };
 
@@ -326,6 +331,7 @@ const fr: Dict = {
   ready: `Prête${nb}?`,
   go: `Go${nb}!`,
   hold: "Tiens",
+  listen: "Écoute",
   steps: ["Inspire", "Retiens", "Expire", "Retiens"],
   side1: "Premier côté",
   switchSide: `Change de côté${nb}!`,
@@ -357,7 +363,7 @@ const fr: Dict = {
     30: "Flexions",
     31: "Training autogène",
   },
-  texts: { 31: "Vidéo, 10 minutes" },
+  texts: {},
   names: {},
 };
 

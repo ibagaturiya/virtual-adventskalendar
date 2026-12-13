@@ -314,6 +314,7 @@ function Surprise({ day, time, season, onClose, onFinish }: {
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [started, setStarted] = useState(false);
+  const audio = useRef<HTMLAudioElement>(undefined);
   useEffect(() => {
     setStarted(false);
     if (day) ref.current?.showModal();
@@ -330,7 +331,7 @@ function Surprise({ day, time, season, onClose, onFinish }: {
       {c && day && (
         <div className="surprise-card">
           {started ? (
-            <Timer challenge={{ ...c, title: titleOf(day) }} onFinish={() => onFinish(day)} onCancel={onClose} />
+            <Timer challenge={{ ...c, title: titleOf(day) }} audio={audio.current} onFinish={() => onFinish(day)} onCancel={onClose} />
           ) : (
             <>
               <h2 className="surprise-title">{titleOf(day)}</h2>
@@ -346,7 +347,16 @@ function Surprise({ day, time, season, onClose, onFinish }: {
                     {c.breath && ` · ${T.breath}`}
                     {c.sides && ` · ${T.sides}`}
                   </p>
-                  <button className="button" onClick={() => setStarted(true)} autoFocus>
+                  <button
+                    className="button"
+                    autoFocus
+                    onClick={() => {
+                      // Started inside the tap, so phones allow the sound.
+                      audio.current = c.audio ? new Audio(import.meta.env.BASE_URL + c.audio) : undefined;
+                      audio.current?.play();
+                      setStarted(true);
+                    }}
+                  >
                     {T.start}
                   </button>
                 </>

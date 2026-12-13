@@ -38,13 +38,14 @@ function breathStep(pattern: number[], t: number) {
 
 const buzz = (ms: number | number[]) => navigator.vibrate?.(ms);
 
-export function Timer({ challenge, onFinish, onCancel }: {
+export function Timer({ challenge, audio, onFinish, onCancel }: {
   challenge: Challenge;
+  audio?: HTMLAudioElement;
   onFinish: () => void;
   onCancel: () => void;
 }) {
   const { elapsed, running, toggle } = useStopwatch();
-  const t = elapsed - LEAD;
+  const t = elapsed - (audio ? 0 : LEAD); // a recording starts right away
   const total = challenge.seconds ?? 0;
   const done = t >= total;
   const remaining = Math.max(0, Math.ceil(total - t));
@@ -60,7 +61,8 @@ export function Timer({ challenge, onFinish, onCancel }: {
     ease = challenge.breath[step.i];
   } else if (challenge.sides) {
     label = t < total / 2 ? T.side1 : t < total / 2 + 2 ? T.switchSide : T.side2;
-  } else if (t > 1.5) label = T.hold;
+  } else if (audio) label = T.listen;
+  else if (t > 1.5) label = T.hold;
 
   // Little buzzes at the start, the side switch, and the end.
   const label$ = useRef(label);
@@ -75,6 +77,13 @@ export function Timer({ challenge, onFinish, onCancel }: {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
+
+  // The recording follows the timer's pause and stops when the door closes.
+  useEffect(() => () => audio?.pause(), [audio]);
+  const pauseAll = () => {
+    if (audio) running ? audio.pause() : audio.play();
+    toggle();
+  };
 
   const progress = t < 0 ? 0 : Math.min(1, t / total);
   const big = t < 0 ? String(Math.ceil(-t)) : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
@@ -114,7 +123,7 @@ export function Timer({ challenge, onFinish, onCancel }: {
       </div>
       <div className="timer-actions">
         <button className="button ghost" onClick={onCancel}>{T.cancel}</button>
-        <button className="button" onClick={toggle}>{running ? T.pause : T.resume}</button>
+        <button className="button" onClick={pauseAll}>{running ? T.pause : T.resume}</button>
       </div>
     </div>
   );
