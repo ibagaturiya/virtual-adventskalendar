@@ -82,7 +82,12 @@ export function App() {
       <Snow />
       <main>
         <header className="hero">
-          <h1 className="wordmark">Adventskalender</h1>
+          <h1 className="wordmark">
+            {/* The title doubles as the way to swing every door shut again. */}
+            <button onClick={closeAll} title="Alle Türchen schließen">
+              Maschas Adventskalender 2027
+            </button>
+          </h1>
           {newYear ? (
             <p className="hello">Frohes neues Jahr {target.getFullYear()}! 🎉</p>
           ) : (
@@ -91,11 +96,7 @@ export function App() {
           <p className="progress">
             {opened.length} von 31 Türchen geöffnet
           </p>
-          {opened.length > 0 && (
-            <button className="button ghost small" onClick={closeAll}>
-              Alle Türchen schließen
-            </button>
-          )}
+
         </header>
 
         <section className="doors" aria-label="Türchen">
