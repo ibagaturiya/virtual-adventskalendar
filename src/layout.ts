@@ -1,24 +1,16 @@
-// Fits all doors into the space they are given, without scrolling.
+// Fits all doors into the space they are given, in many different sizes.
 //
-// The grid holds the 31 days plus the open/close-all door (0). It tries every
-// column/row count, keeps those that come out as an exact rectangle once some
-// doors are drawn 2×2, and picks the one with the largest doors. The order is
-// a seeded shuffle, so the same seed gives the same arrangement.
+// The space becomes a fine grid of square cells (about 54 of them, shaped to
+// the screen), and that rectangle is cut into exactly 32 doors (the 31 days
+// plus the open/close-all door, 0) by random straight cuts, like a real
+// paper calendar. Same seed, same cut.
 
-export const GAP = 10;
-const ALL_DOOR = 0;
-const CELLS = 32;
+export const GAP = 8;
+const DOORS = 32;
+const TARGET_CELLS = 54;
 
-// Which days get to be big, in order, when the rectangle needs big doors.
-const BIG_PRIORITY = [24, 31, 6, 15, 27, 29, 1, 19];
-
-export type Layout = {
-  cols: number;
-  rows: number;
-  cell: number;
-  order: number[];
-  big: Set<number>;
-};
+export type Rect = { x: number; y: number; w: number; h: number };
+export type Layout = { cols: number; rows: number; cell: number; doors: (Rect & { day: number })[] };
 
 function random(seed: number) {
   let a = seed >>> 0;
@@ -30,55 +22,42 @@ function random(seed: number) {
   };
 }
 
-// Places the doors the way CSS `grid-auto-flow: dense` does and reports
-// whether they fill `cols` columns with no holes.
-function fills(order: number[], cols: number, big: Set<number>) {
-  const taken: boolean[][] = [];
-  const free = (r: number, c: number) => !taken[r]?.[c];
-  for (const day of order) {
-    const span = big.has(day) ? 2 : 1;
-    for (let r = 0, placed = false; !placed; r++) {
-      for (let c = 0; c + span <= cols && !placed; c++) {
-        if (!free(r, c) || !free(r, c + span - 1) || !free(r + span - 1, c) || !free(r + span - 1, c + span - 1)) continue;
-        for (let dr = 0; dr < span; dr++)
-          for (let dc = 0; dc < span; dc++) (taken[r + dr] ??= [])[c + dc] = true;
-        placed = true;
-      }
-    }
-  }
-  return taken.every((row) => row.filter(Boolean).length === cols);
-}
-
 export function planLayout(width: number, height: number, seed: number): Layout {
   const rand = random(seed);
-  const options: { cols: number; rows: number; cell: number; bigs: number }[] = [];
-  for (let cols = 3; cols <= 16; cols++) {
-    for (let rows = 2; rows <= 16; rows++) {
-      const extra = cols * rows - CELLS; // each big door adds 3 cells
-      if (extra < 0 || extra % 3 || extra / 3 > BIG_PRIORITY.length) continue;
-      const cell = Math.min((width - GAP * (cols - 1)) / cols, (height - GAP * (rows - 1)) / rows);
-      options.push({ cols, rows, cell: Math.floor(cell), bigs: extra / 3 });
-    }
-  }
-  // Biggest doors first, but among options within 10% of the biggest, prefer
-  // about three big doors: it looks more like a real calendar.
-  const best = Math.max(...options.map((o) => o.cell));
-  const score = (o: (typeof options)[number]) => (o.cell >= best * 0.9 ? 1e6 - Math.abs(o.bigs - 3) * 1e3 : 0) + o.cell;
-  options.sort((a, b) => score(b) - score(a));
 
-  const days = [ALL_DOOR, ...Array.from({ length: 31 }, (_, i) => i + 1)];
-  for (const { cols, rows, cell, bigs } of options) {
-    const big = new Set(BIG_PRIORITY.slice(0, bigs));
-    for (let attempt = 0; attempt < 200; attempt++) {
-      const order = [...days];
-      for (let i = order.length - 1; i > 0; i--) {
-        const j = Math.floor(rand() * (i + 1));
-        [order[i], order[j]] = [order[j], order[i]];
-      }
-      if (bigs === 0 || fills(order, cols, big)) return { cols, rows, cell, order, big };
-    }
+  // A grid of square cells with the screen's shape.
+  const cols = Math.max(4, Math.round(Math.sqrt((TARGET_CELLS * width) / height)));
+  const rows = Math.max(4, Math.ceil(TARGET_CELLS / cols));
+  const cell = Math.floor(Math.min((width - GAP * (cols - 1)) / cols, (height - GAP * (rows - 1)) / rows));
+
+  // Cut until there are 32 pieces. Bigger pieces are likelier to be cut, and
+  // always across their longer side, so no door ends up a thin sliver.
+  const rects: Rect[] = [{ x: 0, y: 0, w: cols, h: rows }];
+  while (rects.length < DOORS) {
+    const weights = rects.map((r) => (r.w * r.h > 1 ? (r.w * r.h) ** 1.6 : 0));
+    let pick = rand() * weights.reduce((a, b) => a + b, 0);
+    const i = weights.findIndex((wt) => (pick -= wt) < 0);
+    const r = rects[i];
+    const across = r.w > r.h || (r.w === r.h && rand() < 0.5);
+    const len = across ? r.w : r.h;
+    const at = 1 + Math.floor(rand() * (len - 1));
+    rects.splice(
+      i,
+      1,
+      across ? { ...r, w: at } : { ...r, h: at },
+      across ? { ...r, x: r.x + at, w: r.w - at } : { ...r, y: r.y + at, h: r.h - at },
+    );
   }
-  // Never expected; a plain 4×8 grid in day order.
-  const cell = Math.floor(Math.min((width - GAP * 3) / 4, (height - GAP * 7) / 8));
-  return { cols: 4, rows: 8, cell, order: days, big: new Set() };
+
+  // Hand out the days at random.
+  const days = Array.from({ length: DOORS }, (_, i) => i);
+  for (let i = days.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [days[i], days[j]] = [days[j], days[i]];
+  }
+  // The open/close-all door stays small: swap it onto the smallest piece.
+  const smallest = rects.reduce((m, r, i) => (r.w * r.h < rects[m].w * rects[m].h ? i : m), 0);
+  const zero = days.indexOf(0);
+  [days[zero], days[smallest]] = [days[smallest], days[zero]];
+  return { cols, rows, cell, doors: rects.map((r, i) => ({ ...r, day: days[i] })) };
 }

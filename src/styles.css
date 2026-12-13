@@ -113,6 +113,99 @@
   color-scheme: dark;
 }
 
+[data-palette="sage"] {
+  --paper: #e3e9dc;
+  --ink: #1f261f;
+  --stone: #d6dece;
+  --line: #c1cbb6;
+  --quiet: #616b5a;
+  --body: #3d453a;
+  --clay: #9a4a2c;
+}
+
+[data-palette="aqua"] {
+  --paper: #c9eeee;
+  --ink: #0f2a2a;
+  --stone: #b5e3e3;
+  --line: #96d0d0;
+  --quiet: #44686a;
+  --body: #29474a;
+  --clay: #a8452a;
+}
+
+[data-palette="sand"] {
+  --paper: #efe3cf;
+  --ink: #2b2216;
+  --stone: #e5d5bb;
+  --line: #d3bf9e;
+  --quiet: #6e5e48;
+  --body: #463a2a;
+  --clay: #a2412a;
+}
+
+[data-palette="coral"] {
+  --paper: #ffd3c9;
+  --ink: #33140f;
+  --stone: #f8c0b3;
+  --line: #eca393;
+  --quiet: #7d4a40;
+  --body: #52291f;
+  --clay: #9b2f1e;
+}
+
+[data-palette="rose"] {
+  --paper: #f3c9d9;
+  --ink: #33101f;
+  --stone: #ebb5ca;
+  --line: #dc97b2;
+  --quiet: #7a4258;
+  --body: #50253a;
+  --clay: #9c2f3a;
+}
+
+[data-palette="pistachio"] {
+  --paper: #e1efc6;
+  --ink: #1f2a10;
+  --stone: #d3e6b1;
+  --line: #bdd593;
+  --quiet: #5c6b3e;
+  --body: #3b4826;
+  --clay: #a0432a;
+}
+
+[data-palette="forest"] {
+  --paper: #1d2e25;
+  --ink: #e6f2ea;
+  --stone: #27392f;
+  --line: #375045;
+  --quiet: #a2baad;
+  --body: #cfe1d6;
+  --clay: #e88a62;
+  color-scheme: dark;
+}
+
+[data-palette="wine"] {
+  --paper: #3a1a22;
+  --ink: #fbe8ec;
+  --stone: #4a2530;
+  --line: #5e3340;
+  --quiet: #c9a3ad;
+  --body: #ecd3d9;
+  --clay: #f0a070;
+  color-scheme: dark;
+}
+
+[data-palette="ocean"] {
+  --paper: #12303a;
+  --ink: #e3f3f7;
+  --stone: #1b3d48;
+  --line: #2a5260;
+  --quiet: #98bcc7;
+  --body: #c9e2e9;
+  --clay: #f0956a;
+  color-scheme: dark;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -210,7 +303,7 @@ main {
 /* ---------------- Doors ---------------- */
 
 /* Columns, row height and gap are set inline by the layout (layout.ts). */
-.doors { display: grid; grid-auto-flow: dense; }
+.doors { display: grid; }
 
 .door {
   position: relative;
@@ -225,7 +318,6 @@ main {
   animation-delay: calc(var(--i) * 25ms);
   -webkit-tap-highlight-color: transparent;
 }
-.door.big { grid-column: span 2; grid-row: span 2; }
 
 @keyframes pop-in {
   from { opacity: 0; transform: scale(0.6) translateY(12px); }

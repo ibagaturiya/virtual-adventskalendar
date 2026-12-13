@@ -11,14 +11,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&display=swap" rel="stylesheet" />
     <script>
-      // Pick this visit's colour before the first paint (same idea as BagART).
+      // Pick this visit's colour before the first paint; never one of the last
+      // ten. Same list and logic as src/palettes.ts.
       (function () {
         try {
-          var p = { mint: "#cfeedd", blush: "#f8d7e1", sky: "#cfe4f8", butter: "#f9eca9", lilac: "#e2d6f8", peach: "#fcd9c1", plum: "#2c1f3a", midnight: "#17223d", espresso: "#2b1f19" };
-          var last = localStorage.getItem("advent:palette");
-          var names = Object.keys(p).filter(function (n) { return n !== last; });
+          var p = {"mint": "#cfeedd", "blush": "#f8d7e1", "sky": "#cfe4f8", "butter": "#f9eca9", "lilac": "#e2d6f8", "peach": "#fcd9c1", "plum": "#2c1f3a", "midnight": "#17223d", "espresso": "#2b1f19", "sage": "#e3e9dc", "aqua": "#c9eeee", "sand": "#efe3cf", "coral": "#ffd3c9", "rose": "#f3c9d9", "pistachio": "#e1efc6", "forest": "#1d2e25", "wine": "#3a1a22", "ocean": "#12303a"};
+          var recent = JSON.parse(localStorage.getItem("advent:palettes") || "[]");
+          var names = Object.keys(p).filter(function (n) { return recent.indexOf(n) < 0; });
           var pick = names[Math.floor(Math.random() * names.length)];
-          localStorage.setItem("advent:palette", pick);
+          localStorage.setItem("advent:palettes", JSON.stringify([pick].concat(recent).slice(0, 10)));
           document.documentElement.setAttribute("data-palette", pick);
           document.querySelector('meta[name="theme-color"]').setAttribute("content", p[pick]);
         } catch (e) {}

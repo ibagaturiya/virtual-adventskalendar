@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DAYS, KIND_LABEL } from "./days";
 import { GAP, planLayout } from "./layout";
+import { nextPalette } from "./palettes";
 import { Timer } from "./Timer";
 
 // "?date=2026-12-24" pretends it is that day, for trying the calendar out.
@@ -103,8 +104,14 @@ export function App() {
       <main>
         <header className="hero">
           <h1 className="wordmark">
-            {/* The title shuffles the doors into a new arrangement. */}
-            <button onClick={() => setSeed(newSeed())} title="Türchen neu mischen">
+            {/* The title shuffles the doors and picks a new colour. */}
+            <button
+              onClick={() => {
+                setSeed(newSeed());
+                nextPalette();
+              }}
+              title="Neu mischen"
+            >
               Maschas Adventskalender 2027
             </button>
           </h1>
@@ -127,18 +134,20 @@ export function App() {
           aria-label="Türchen"
           style={{
             gridTemplateColumns: `repeat(${layout.cols}, ${layout.cell}px)`,
-            gridAutoRows: `${layout.cell}px`,
+            gridTemplateRows: `repeat(${layout.rows}, ${layout.cell}px)`,
             gap: GAP,
           }}
         >
-          {layout.order.map((day, i) => {
+          {layout.doors.map(({ day, x, y, w, h }, i) => {
+            const place = { gridColumn: `${x + 1} / span ${w}`, gridRow: `${y + 1} / span ${h}`, "--i": i } as React.CSSProperties;
+            const big = w >= 2 && h >= 2;
             if (day === 0)
               return (
                 <button
                   key="all"
                   className="door door-all pebble-2"
                   data-state="ready"
-                  style={{ "--i": i } as React.CSSProperties}
+                  style={place}
                   onClick={toggleAll}
                   aria-label={anyOpen ? "Alle Türchen schließen" : "Alle Türchen öffnen"}
                 >
@@ -152,10 +161,10 @@ export function App() {
             return (
               <button
                 key={day}
-                className={`door kind-${DAYS[day - 1].kind} pebble-${(day % 4) + 1}${layout.big.has(day) ? " big" : ""}${isToday(day) ? " today" : ""}`}
+                className={`door kind-${DAYS[day - 1].kind} pebble-${(day % 4) + 1}${big ? " big" : ""}${isToday(day) ? " today" : ""}`}
                 data-state={state}
                 data-shake={toast?.day === day ? toast.text : undefined}
-                style={{ "--i": i } as React.CSSProperties}
+                style={place}
                 onClick={() => clickDoor(day)}
                 aria-label={`Türchen ${day}${state === "locked" ? ", noch verschlossen" : ""}`}
               >
