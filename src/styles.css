@@ -208,11 +208,19 @@
 
 * { box-sizing: border-box; }
 
+/* The root carries the page colour too, so the whole window (including the
+   overscroll area on phones) changes colour together. */
+html {
+  background: var(--paper);
+  transition: background-color 0.6s var(--ease);
+}
+
 body {
   margin: 0;
   min-height: 100svh;
   background: var(--paper);
   color: var(--ink);
+  transition: background-color 0.6s var(--ease), color 0.6s var(--ease);
   font: 600 15px/1.4 Geist, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
