@@ -125,7 +125,7 @@ const en: Dict = {
     30: "Forward bends",
     31: "Autogenic training",
   },
-  texts: {},
+  texts: { 28: `Savva, Gleb, Papa and Ivan cook${nb}– you just taste.` },
   names: {},
 };
 
@@ -192,7 +192,7 @@ const es: Dict = {
     30: "Flexiones hacia delante",
     31: "Entrenamiento autógeno",
   },
-  texts: {},
+  texts: { 28: `Savva, Gleb, papá e Ivan cocinan${nb}– tú solo pruebas.` },
   names: {},
 };
 
@@ -259,7 +259,7 @@ const gsw: Dict = {
     30: "Vorebüüge",
     31: "Autogens Training",
   },
-  texts: {},
+  texts: { 28: `De Savva, de Gleb, de Papi und de Ivan chochet${nb}– du probiersch nur.` },
   names: {},
 };
 
@@ -326,7 +326,7 @@ const ru: Dict = {
     30: "Наклоны",
     31: "Аутогенная тренировка",
   },
-  texts: {},
+  texts: { 28: `Савва, Глеб, папа и Иван готовят${nb}– а ты только пробуешь.` },
   names: { Gleb: "Глеб", Ivan: "Иван", Eloïse: "Элоиз" },
 };
 
@@ -393,7 +393,7 @@ const fr: Dict = {
     30: "Flexions",
     31: "Training autogène",
   },
-  texts: {},
+  texts: { 28: `Savva, Gleb, papa et Ivan cuisinent${nb}– toi, tu goûtes.` },
   names: {},
 };
 
