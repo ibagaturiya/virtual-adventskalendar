@@ -605,8 +605,8 @@ main {
 
 .dev-badge {
   position: fixed;
-  top: 10px;
-  left: 10px;
+  bottom: 6px;
+  left: 6px;
   padding: 4px 10px;
   border-radius: var(--pebble-control);
   background: var(--clay);
