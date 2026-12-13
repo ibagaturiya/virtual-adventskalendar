@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { DAYS, DOOR_DAYS, KIND_LABEL } from "./days";
+import { DAYS, DOOR_DAYS } from "./days";
 import { GAP, planLayout } from "./layout";
 import { nextPalette } from "./palettes";
 import { Timer } from "./Timer";
@@ -155,8 +155,8 @@ export function App() {
                 <span className="door-inside">
                   {isOpen && (
                     <span className="door-challenge">
-                      <span className="door-title">{DAYS[day].title}</span>
-                      <span className="door-meta">{tileMeta(day, done.includes(day), season, time)}</span>
+                      <FitText text={DAYS[day].title} size={`${w}x${h}x${layout.cell}`} />
+                      {tileMeta(day, done.includes(day), season, time)}
                     </span>
                   )}
                 </span>
@@ -256,10 +256,24 @@ function tileMeta(day: number, isDone: boolean, season: number, time: Date) {
     const hms = [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
       .map((n) => String(n).padStart(2, "0"))
       .join(":");
-    return <span className="door-countdown">{s >= 86400 && `${Math.floor(s / 86400)}T `}{hms}</span>;
+    return <span className="door-meta door-countdown">{s >= 86400 && `${Math.floor(s / 86400)}T `}{hms}</span>;
   }
-  if (isDone) return c.seconds ? "✓ geschafft" : "✓ abgemacht";
-  return c.kind === "sport" && c.seconds ? duration(c.seconds) : KIND_LABEL[c.kind];
+  if (isDone) return <span className="door-meta">✓</span>;
+  return c.seconds ? <span className="door-meta">{duration(c.seconds)}</span> : null;
+}
+
+// Largest font size at which the whole line fits its door, never cut off.
+function FitText({ text, size }: { text: string; size: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const box = el.closest(".door-inside")!;
+    const wrap = el.parentElement!;
+    let px = Math.min(30, Math.floor(box.clientWidth / 4.5));
+    const fits = () => wrap.scrollHeight <= box.clientHeight * 0.84 && el.scrollWidth <= el.clientWidth;
+    for (el.style.fontSize = `${px}px`; px > 8 && !fits(); px--) el.style.fontSize = `${px - 1}px`;
+  }, [text, size]);
+  return <span ref={ref} className="door-title">{text}</span>;
 }
 
 function Surprise({ day, time, season, onClose, onFinish }: {
@@ -290,9 +304,6 @@ function Surprise({ day, time, season, onClose, onFinish }: {
             <Timer challenge={c} onFinish={() => onFinish(day)} onCancel={onClose} />
           ) : (
             <>
-              <p className="surprise-day">
-                <span className={`kind-tag kind-${c.kind}`}>{KIND_LABEL[c.kind]}</span>
-              </p>
               <h2 className="surprise-title">{c.title}</h2>
               {c.text && <p className="surprise-text">{c.text}</p>}
               {c.kind === "ankunft" && c.arrival && (() => {

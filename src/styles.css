@@ -502,20 +502,22 @@ main {
 /* ---------------- Challenges & timer ---------------- */
 
 .door-challenge {
+  /* Exactly as wide as the door (minus its rounded edges), so FitText can measure. */
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   display: grid;
   gap: 4px;
-  padding: 0 8%;
+  padding: 0 12%;
   text-align: center;
   animation: emoji-rise 0.7s 0.25s var(--spring) both;
 }
 .door-title {
-  /* Sized to the door; long lines stop with "…" (the card shows them whole). */
-  font: 700 clamp(10px, 11cqmin, 20px) / 1.15 var(--wordmark);
-  text-wrap: balance;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  overflow: hidden;
+  min-width: 0;
+  /* Font size is set by FitText: the whole line, as large as the door allows. */
+  display: block;
+  font: 700 14px / 1.12 var(--wordmark);
+  hyphens: manual;
 }
 .door-meta { font-size: clamp(9px, 7cqmin, 12px); color: var(--quiet); }
 /* Each kind tints its hollow a little, so the month reads as a mix. */

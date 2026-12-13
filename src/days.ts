@@ -17,13 +17,6 @@ export type Challenge = {
   arrival?: string;
 };
 
-export const KIND_LABEL: Record<Kind, string> = {
-  sport: "Sport",
-  zusammen: "Zusammen",
-  kompliment: "Für dich",
-  ankunft: "Ankunft",
-};
-
 // Keyed by a door id (1, 2, 3 …), which is never shown.
 const LIST: Challenge[] = [
   { kind: "ankunft", title: "Gleb kommt", arrival: "Gleb" },
@@ -34,10 +27,10 @@ const LIST: Challenge[] = [
   { kind: "sport", title: "Meditation", seconds: 900, breath: [5, 0, 5, 0] },
   { kind: "sport", title: "Beugen", seconds: 900 },
   { kind: "sport", title: "Dehnen", seconds: 900 },
-  { kind: "sport", title: "Ruf uns an – wir machen am Telefon etwas zusammen" },
+  { kind: "sport", title: "Ruf uns an\u00a0– wir machen am Telefon etwas zusammen" },
   { kind: "sport", title: "Autogenes Training", text: "Video, 10 Minuten", seconds: 600 },
 
-  { kind: "zusammen", title: "Lass uns heute mit den Hunden in den Wald gehen – in den Schnee?" },
+  { kind: "zusammen", title: "Lass uns heute mit den Hunden in den Wald gehen\u00a0– in den Schnee?" },
   { kind: "zusammen", title: "Lass uns ein Brettspiel spielen" },
   { kind: "zusammen", title: "Lass uns einen Liebesfilm schauen" },
   { kind: "zusammen", title: "Du kochst heute den ganzen Tag nicht" },
@@ -46,7 +39,7 @@ const LIST: Challenge[] = [
   { kind: "kompliment", title: "Du hältst unsere Familie zusammen" },
   { kind: "kompliment", title: "Du hast immer einen guten Rat" },
   { kind: "kompliment", title: "Massage-Expertin" },
-  { kind: "kompliment", title: "Stilvoll – guter Geschmack bei Kleidung und Farben" },
+  { kind: "kompliment", title: "Stilvoll\u00a0– guter Geschmack bei Kleidung und Farben" },
   { kind: "kompliment", title: "Du machst die beste heiße Schokolade" },
 ];
 
