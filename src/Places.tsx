@@ -1,6 +1,6 @@
 // Map doors: an embedded Yandex map (works in Russia without a VPN) with one
 // pin per place and the list under it. Tap a place to zoom the map to it.
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { lang, type Lang } from "./i18n";
 
 type Spot = { name: string; address: string; at: [number, number]; note: Record<Lang, string> };
@@ -318,17 +318,24 @@ export const SETS = {
 } satisfies Record<string, PlaceSet>;
 export type SetName = keyof typeof SETS;
 
-const mapUrl = (spots: Spot[], focus: number | null) => {
+// Web-map maths: how far north a latitude sits on the flat map.
+const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+
+const mapUrl = (spots: Spot[], focus: number | null, w: number, h: number) => {
   const pins = spots.map((s) => `${s.at[1]},${s.at[0]}`).join("~");
-  // Whole set: centred on its pins, zoomed so they all show. One place: close up.
+  // Whole set: centred on its pins, at the closest zoom where all of them fit
+  // inside the map's real size (with room for the pin heads and controls).
   const lats = spots.map((s) => s.at[0]);
   const lons = spots.map((s) => s.at[1]);
-  const span = Math.max(Math.max(...lats) - Math.min(...lats), (Math.max(...lons) - Math.min(...lons)) / 1.8);
-  const [lat, lon] =
-    focus === null
-      ? [(Math.max(...lats) + Math.min(...lats)) / 2, (Math.max(...lons) + Math.min(...lons)) / 2]
-      : spots[focus].at;
-  const zoom = focus !== null ? 16 : span > 0.12 ? 11 : span > 0.06 ? 12 : span > 0.03 ? 13 : 14;
+  const north = Math.max(...lats), south = Math.min(...lats);
+  const east = Math.max(...lons), west = Math.min(...lons);
+  const roomW = Math.max(100, w - 120); // zoom buttons on the right, margin on the left
+  const roomH = Math.max(100, h - 90); // pin heads stick up ~40px, logo strip at the bottom
+  const zoomW = Math.log2((360 * roomW) / (256 * Math.max(east - west, 1e-4)));
+  const zoomH = Math.log2((2 * Math.PI * roomH) / (256 * Math.max(mercY(north) - mercY(south), 1e-6)));
+  const fit = Math.max(9, Math.min(16, Math.floor(Math.min(zoomW, zoomH))));
+  const [lat, lon] = focus === null ? [(north + south) / 2, (east + west) / 2] : spots[focus].at;
+  const zoom = focus !== null ? 16 : fit;
   return `https://yandex.ru/map-widget/v1/?ll=${lon},${lat}&z=${zoom}&lang=${lang === "ru" ? "ru_RU" : "en_US"}&pt=${pins}`;
 };
 const openIn = (s: Spot) =>
@@ -338,6 +345,19 @@ export function Places({ set }: { set: SetName }) {
   const { heading, spots, source }: PlaceSet = SETS[set];
   const [focus, setFocus] = useState<number | null>(null);
   const [shown, setShown] = useState(false);
+  // The map's size on screen decides the zoom.
+  const mapRef = useRef<HTMLIFrameElement>(null);
+  const [size, setSize] = useState({ w: 600, h: 340 });
+  useLayoutEffect(() => {
+    const el = mapRef.current;
+    if (!el) return;
+    const measure = () =>
+      setSize((old) => (old.w === el.clientWidth && old.h === el.clientHeight ? old : { w: el.clientWidth, h: el.clientHeight }));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [shown]);
   if (!shown) {
     const [line, cta] = TEASE[set][lang];
     return (
@@ -350,7 +370,7 @@ export function Places({ set }: { set: SetName }) {
   return (
     <div className="choco">
       <h3 className="choco-title">{heading[lang]}</h3>
-      <iframe className="choco-map" src={mapUrl(spots, focus)} title={heading[lang]} allowFullScreen />
+      <iframe ref={mapRef} className="choco-map" src={mapUrl(spots, focus, size.w, size.h)} title={heading[lang]} allowFullScreen />
       <ul className="choco-list">
         {spots.map((s, i) => (
           <li key={s.name}>

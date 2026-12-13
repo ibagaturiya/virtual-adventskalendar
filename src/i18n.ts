@@ -431,7 +431,7 @@ const DICT: Record<Lang, Dict> = { de, en, es, gsw, ru, fr };
 const HTML_LANG: Record<Lang, string> = { de: "de", en: "en", es: "es", gsw: "gsw", ru: "ru", fr: "fr" };
 
 const stored = localStorage.getItem("advent:lang") as Lang | null;
-export let lang: Lang = stored && stored in DICT ? stored : "de";
+export let lang: Lang = stored && stored in DICT ? stored : "gsw";
 export let T: Dict = DICT[lang];
 document.documentElement.lang = HTML_LANG[lang];
 document.title = T.title;
