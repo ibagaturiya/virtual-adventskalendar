@@ -17,6 +17,7 @@ export type Challenge = {
   sides?: boolean;
   arrival?: string;
   audio?: string; // file in public/, played along with the timer
+  wheel?: boolean; // spin wheel of films (titles per language in i18n)
 };
 
 // Keyed by the December date painted on the door.
@@ -27,7 +28,7 @@ export const DAYS: Record<number, Challenge> = {
   16: { kind: "ankunft", title: "Gleb kommt", arrival: "Gleb" },
   17: { kind: "kompliment", title: "Du hast immer einen guten Rat" },
   18: { kind: "sport", title: "Dehnen", seconds: 900 },
-  19: { kind: "zusammen", title: "Lass uns einen Liebesfilm schauen" },
+  19: { kind: "zusammen", title: "Lass uns einen Liebesfilm schauen", wheel: true },
   20: { kind: "kompliment", title: "Stilvoll\u00a0– guter Geschmack bei Kleidung und Farben" },
   21: { kind: "sport", title: "Meditation", seconds: 900, breath: [5, 0, 5, 0] },
   22: { kind: "zusammen", title: "Lass uns heute mit den Hunden in den Wald gehen\u00a0– in den Schnee?" },

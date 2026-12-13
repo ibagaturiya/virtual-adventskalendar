@@ -4,6 +4,7 @@ import { GAP, planLayout } from "./layout";
 import { LANGS, T, lang, nameOf, setLang, textOf, titleOf, type Lang } from "./i18n";
 import { nextPalette } from "./palettes";
 import { Timer } from "./Timer";
+import { Wheel } from "./Wheel";
 
 // "?date=2026-12-24" pretends it is that day, for trying the calendar out.
 const offset = (() => {
@@ -288,7 +289,7 @@ function tileMeta(day: number, isDone: boolean, season: number, time: Date) {
     return <span className="door-meta door-countdown">{s >= 86400 && `${Math.floor(s / 86400)}${T.dayShort} `}{hms}</span>;
   }
   if (isDone) return <span className="door-meta">✓</span>;
-  return c.seconds ? <span className="door-meta">{duration(c.seconds)}</span> : null;
+  return c.seconds ? <span className="door-meta">{c.audio && <svg className="sound-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" /></svg>}{duration(c.seconds)}</span> : null;
 }
 
 // Largest font size at which the whole line fits its door, never cut off.
@@ -336,6 +337,8 @@ function Surprise({ day, time, season, onClose, onFinish }: {
             <>
               <h2 className="surprise-title">{titleOf(day)}</h2>
               {textOf(day) && <p className="surprise-text">{textOf(day)}</p>}
+              {c.wheel && <Wheel items={T.movies} />}
+              {c.audio && <p className="sound-hint"><svg className="sound-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" /></svg>{T.soundOn}</p>}
               {c.kind === "ankunft" && c.arrival && (() => {
                 const a = ARRIVALS.find((x) => x.name === c.arrival)!;
                 return <Arrival name={nameOf(a.name)} ms={arrivalMs(a, season, time)} />;
