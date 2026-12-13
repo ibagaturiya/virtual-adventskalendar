@@ -19,6 +19,9 @@ const now = () => new Date(Date.now() + offset);
 const DEV = new URLSearchParams(location.search).has("dev");
 // "?dev-date-tester" adds a slider to step through the days and see each one as she will.
 const TESTER = new URLSearchParams(location.search).has("dev-date-tester");
+// The tester keeps its own doors, fresh on every load, and never touches hers.
+const STORE = TESTER ? "advent:tester" : "advent";
+if (TESTER) Object.keys(localStorage).filter((k) => k.startsWith("advent:tester")).forEach((k) => localStorage.removeItem(k));
 
 function useClock() {
   const [time, setTime] = useState(now);
@@ -66,8 +69,8 @@ export function App() {
   }, [clock, season, testDay]);
   const target = new Date(season + 1, 0, 1);
   const newYear = time >= target;
-  const [opened, open, setOpened] = useStoredList(`advent:dates:${season}`);
-  const [done, markDone] = useStoredList(`advent:dates-done:${season}`);
+  const [opened, open, setOpened] = useStoredList(`${STORE}:dates:${season}`);
+  const [done, markDone] = useStoredList(`${STORE}:dates-done:${season}`);
   const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
   const [seed, setSeed] = useState(newSeed);
   const [, setLangState] = useState(lang);
