@@ -17,6 +17,8 @@ const offset = (() => {
 const now = () => new Date(Date.now() + offset);
 // "?dev" opens every door (for trying things out); without it the dates rule.
 const DEV = new URLSearchParams(location.search).has("dev");
+// "?dev-date-tester" adds a slider to step through the days and see each one as she will.
+const TESTER = new URLSearchParams(location.search).has("dev-date-tester");
 
 function useClock() {
   const [time, setTime] = useState(now);
@@ -52,8 +54,16 @@ function useStoredList(key: string) {
 }
 
 export function App() {
-  const time = useClock();
-  const season = seasonOf(time);
+  const clock = useClock();
+  const season = seasonOf(clock);
+  // Tester: same time of day, but on the December day picked with the slider (32 = 1 January).
+  const [testDay, setTestDay] = useState(() => (clock.getMonth() === 11 ? clock.getDate() : 12));
+  const time = useMemo(() => {
+    if (!TESTER) return clock;
+    const t = new Date(clock);
+    t.setFullYear(season, 11, testDay);
+    return t;
+  }, [clock, season, testDay]);
   const target = new Date(season + 1, 0, 1);
   const newYear = time >= target;
   const [opened, open, setOpened] = useStoredList(`advent:dates:${season}`);
@@ -216,6 +226,13 @@ export function App() {
         </div>
       </main>
 
+      {TESTER && (
+        <label className="tester">
+          <span>Tester</span>
+          <input type="range" min={12} max={32} value={testDay} onChange={(e) => setTestDay(+e.target.value)} />
+          <b>{testDay > 31 ? "1. Jan" : `${testDay}. Dez`}</b>
+        </label>
+      )}
       <Surprise day={shown} time={time} season={season} onClose={() => setShown(null)} onFinish={(d) => !done.includes(d) && markDone(d)} />
     </>
   );
