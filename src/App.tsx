@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DAYS, DOOR_DAYS } from "./days";
 import { GAP, planLayout } from "./layout";
+import { LANGS, T, lang, nameOf, setLang, textOf, titleOf, type Lang } from "./i18n";
 import { nextPalette } from "./palettes";
 import { Timer } from "./Timer";
 
@@ -11,6 +12,8 @@ const offset = (() => {
   return Number.isNaN(fake) ? 0 : fake - Date.now();
 })();
 const now = () => new Date(Date.now() + offset);
+// On the dev server every door opens; add ?date=… to see the real locks.
+const DEV = import.meta.env.DEV && !new URLSearchParams(location.search).has("date");
 
 function useClock() {
   const [time, setTime] = useState(now);
@@ -54,6 +57,7 @@ export function App() {
   const [done, markDone] = useStoredList(`advent:dates-done:${season}`);
   const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
   const [seed, setSeed] = useState(newSeed);
+  const [, setLangState] = useState(lang);
 
   // The doors get exactly the space left under the header.
   const areaRef = useRef<HTMLDivElement>(null);
@@ -72,7 +76,7 @@ export function App() {
 
   // A door opens from its December date on (January: all of them).
   const canOpen = (day: number) =>
-    time.getFullYear() > season || (time.getMonth() === 11 && time.getDate() >= day);
+    DEV || time.getFullYear() > season || (time.getMonth() === 11 && time.getDate() >= day);
   const [shake, setShake] = useState<number | null>(null);
   const clickDoor = (day: number) => {
     if (opened.includes(day)) return setShown(day);
@@ -104,21 +108,36 @@ export function App() {
                 setSeed(newSeed());
                 nextPalette();
               }}
-              title="Neu mischen"
+              title={T.shuffle}
             >
-              Maschas Adventskalender 2027
+              {T.title}
             </button>
           </h1>
           {newYear ? (
-            <p className="hello">Frohes neues Jahr {target.getFullYear()}! 🎉</p>
+            <p className="hello">{T.happyNewYear(target.getFullYear())}</p>
           ) : (
             <Countdown ms={target.getTime() - time.getTime()} year={target.getFullYear()} />
           )}
+          <div className="hero-foot">
           <p className="progress">
             {shake
-              ? `Türchen ${shake} öffnet am ${shake}. Dezember`
-              : `${openCount} von ${DOOR_DAYS.length} Türchen geöffnet`}
+              ? T.locked(shake)
+              : T.progress(openCount, DOOR_DAYS.length)}
           </p>
+          <select
+            className="lang"
+            value={lang}
+            aria-label="Sprache / Language"
+            onChange={(e) => {
+              setLang(e.target.value as Lang);
+              setLangState(e.target.value as Lang);
+            }}
+          >
+            {Object.entries(LANGS).map(([code, name]) => (
+              <option key={code} value={code}>{name}</option>
+            ))}
+          </select>
+          </div>
 
         </header>
 
@@ -145,10 +164,10 @@ export function App() {
                   data-state="ready"
                   style={place}
                   onClick={toggleAll}
-                  aria-label={anyOpen ? "Alle Türchen schließen" : "Alle Türchen öffnen"}
+                  aria-label={anyOpen ? T.closeAll : T.openAll}
                 >
                   <span className="door-leaf">
-                    <span className="door-all-label">{anyOpen ? "alle zu" : "alle auf"}</span>
+                    <span className="door-all-label">{anyOpen ? T.closeAll : T.openAll}</span>
                   </span>
                 </button>
               );
@@ -162,12 +181,12 @@ export function App() {
                 data-shake={shake === day || undefined}
                 style={place}
                 onClick={() => clickDoor(day)}
-                aria-label={isOpen ? DAYS[day].title : `Türchen ${day}`}
+                aria-label={isOpen ? titleOf(day) : T.door(day)}
               >
                 <span className="door-inside">
                   {isOpen && (
                     <span className="door-challenge">
-                      <FitText text={DAYS[day].title} size={`${w}x${h}x${layout.cell}`} />
+                      <FitText text={titleOf(day)} size={`${w}x${h}x${layout.cell}`} />
                       {tileMeta(day, done.includes(day), season, time)}
                     </span>
                   )}
@@ -192,13 +211,13 @@ export function App() {
 function Countdown({ ms, year }: { ms: number; year: number }) {
   const s = Math.max(0, Math.floor(ms / 1000));
   const parts: [number, string][] = [
-    [Math.floor(s / 86400), "Tage"],
-    [Math.floor(s / 3600) % 24, "Std"],
-    [Math.floor(s / 60) % 60, "Min"],
-    [s % 60, "Sek"],
+    [Math.floor(s / 86400), T.units[0]],
+    [Math.floor(s / 3600) % 24, T.units[1]],
+    [Math.floor(s / 60) % 60, T.units[2]],
+    [s % 60, T.units[3]],
   ];
   return (
-    <div className="countdown" aria-label={`Noch ${parts[0][0]} Tage bis Neujahr`}>
+    <div className="countdown">
       <div className="countdown-row">
         {parts.map(([value, label], i) => (
           <div className={`chip pebble-${i + 1}`} key={label}>
@@ -207,7 +226,7 @@ function Countdown({ ms, year }: { ms: number; year: number }) {
           </div>
         ))}
       </div>
-      <p className="countdown-caption">bis Neujahr {year}</p>
+      <p className="countdown-caption">{T.untilNewYear(year)}</p>
     </div>
   );
 }
@@ -226,12 +245,12 @@ const arrivalMs = (a: (typeof ARRIVALS)[number], season: number, time: Date) =>
 
 function Arrival({ name, ms, since }: { name: string; ms: number; since?: boolean }) {
   const s = Math.floor(Math.abs(ms) / 1000);
-  if (!since && ms <= 0) return <div className="arrival here">{name} ist da!</div>;
+  if (!since && ms <= 0) return <div className="arrival here">{T.isHere(name)}</div>;
   const parts: [number, string][] = [
-    [Math.floor(s / 86400), "T"],
-    [Math.floor(s / 3600) % 24, "Std"],
-    [Math.floor(s / 60) % 60, "Min"],
-    [s % 60, "Sek"],
+    [Math.floor(s / 86400), T.dayShort],
+    [Math.floor(s / 3600) % 24, T.units[1]],
+    [Math.floor(s / 60) % 60, T.units[2]],
+    [s % 60, T.units[3]],
   ];
   // Warms from stone to clay over the last 30 days; the text flips light once dark enough.
   const near = since ? 0 : Math.max(0, Math.min(1, 1 - ms / (30 * 864e5)));
@@ -241,7 +260,7 @@ function Arrival({ name, ms, since }: { name: string; ms: number; since?: boolea
       className={`arrival${heat > 0.55 ? " hot" : ""}`}
       style={{ "--heat": `${Math.round(heat * 100)}%` } as React.CSSProperties}
     >
-      <span className="arrival-name">{since ? `${name} ist zu Hause seit` : `${name} kommt in`}</span>
+      <span className="arrival-name">{since ? `${name} ist zu Hause seit` : T.comesIn(name)}</span>
       <span className="arrival-time">
         {parts.map(([n, unit], i) => (
           <span key={unit}>
@@ -255,18 +274,18 @@ function Arrival({ name, ms, since }: { name: string; ms: number; since?: boolea
 }
 
 const duration = (s: number) =>
-  s < 60 ? `${s} Sek` : s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} Min` : `${s / 60} Min`;
+  s < 60 ? `${s} ${T.sec}` : s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} ${T.min}` : `${s / 60} ${T.min}`;
 
 function tileMeta(day: number, isDone: boolean, season: number, time: Date) {
   const c = DAYS[day];
   if (c.kind === "ankunft" && c.arrival) {
     const a = ARRIVALS.find((x) => x.name === c.arrival)!;
     const s = Math.floor(arrivalMs(a, season, time) / 1000);
-    if (s <= 0) return `${a.name} ist da!`;
+    if (s <= 0) return T.isHere(nameOf(a.name));
     const hms = [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
       .map((n) => String(n).padStart(2, "0"))
       .join(":");
-    return <span className="door-meta door-countdown">{s >= 86400 && `${Math.floor(s / 86400)}T `}{hms}</span>;
+    return <span className="door-meta door-countdown">{s >= 86400 && `${Math.floor(s / 86400)}${T.dayShort} `}{hms}</span>;
   }
   if (isDone) return <span className="door-meta">✓</span>;
   return c.seconds ? <span className="door-meta">{duration(c.seconds)}</span> : null;
@@ -311,24 +330,24 @@ function Surprise({ day, time, season, onClose, onFinish }: {
       {c && day && (
         <div className="surprise-card">
           {started ? (
-            <Timer challenge={c} onFinish={() => onFinish(day)} onCancel={onClose} />
+            <Timer challenge={{ ...c, title: titleOf(day) }} onFinish={() => onFinish(day)} onCancel={onClose} />
           ) : (
             <>
-              <h2 className="surprise-title">{c.title}</h2>
-              {c.text && <p className="surprise-text">{c.text}</p>}
+              <h2 className="surprise-title">{titleOf(day)}</h2>
+              {textOf(day) && <p className="surprise-text">{textOf(day)}</p>}
               {c.kind === "ankunft" && c.arrival && (() => {
                 const a = ARRIVALS.find((x) => x.name === c.arrival)!;
-                return <Arrival name={a.name} ms={arrivalMs(a, season, time)} />;
+                return <Arrival name={nameOf(a.name)} ms={arrivalMs(a, season, time)} />;
               })()}
               {c.kind === "sport" && c.seconds ? (
                 <>
                   <p className="surprise-meta">
                     {duration(c.seconds)}
-                    {c.breath && " · Atemkreis"}
-                    {c.sides && " · beide Seiten"}
+                    {c.breath && ` · ${T.breath}`}
+                    {c.sides && ` · ${T.sides}`}
                   </p>
                   <button className="button" onClick={() => setStarted(true)} autoFocus>
-                    Los geht’s
+                    {T.start}
                   </button>
                 </>
               ) : (
@@ -340,12 +359,12 @@ function Surprise({ day, time, season, onClose, onFinish }: {
                     onClose();
                   }}
                 >
-                  {c.kind === "kompliment" ? "Danke ♥" : c.kind === "ankunft" ? "Juhu!" : "Abgemacht!"}
+                  {c.kind === "kompliment" ? T.thanks : c.kind === "ankunft" ? T.yay : T.deal}
                 </button>
               )}
             </>
           )}
-          <button className="surprise-close" onClick={onClose} aria-label="Schließen">
+          <button className="surprise-close" onClick={onClose} aria-label={T.close}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </div>

@@ -1,8 +1,8 @@
+import { T } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import type { Challenge } from "./days";
 
 const LEAD = 3; // "3, 2, 1" before the clock starts
-const STEPS = ["Einatmen", "Halten", "Ausatmen", "Halten"];
 const R = 96;
 const CIRCLE = 2 * Math.PI * R;
 
@@ -49,23 +49,23 @@ export function Timer({ challenge, onFinish, onCancel }: {
   const done = t >= total;
   const remaining = Math.max(0, Math.ceil(total - t));
 
-  let label = "Los!";
+  let label = T.go;
   let scale = 1;
   let ease = 0.4;
-  if (t < 0) label = "Bereit?";
+  if (t < 0) label = T.ready;
   else if (challenge.breath) {
     const step = breathStep(challenge.breath, t);
-    label = STEPS[step.i];
+    label = T.steps[step.i];
     scale = step.i < 2 ? 1 : 0.62;
     ease = challenge.breath[step.i];
   } else if (challenge.sides) {
-    label = t < total / 2 ? "Erste Seite" : t < total / 2 + 2 ? "Seite wechseln!" : "Zweite Seite";
-  } else if (t > 1.5) label = "Halten";
+    label = t < total / 2 ? T.side1 : t < total / 2 + 2 ? T.switchSide : T.side2;
+  } else if (t > 1.5) label = T.hold;
 
   // Little buzzes at the start, the side switch, and the end.
   const label$ = useRef(label);
   useEffect(() => {
-    if (label$.current !== label && (label === "Los!" || label === "Seite wechseln!")) buzz(200);
+    if (label$.current !== label && (label === T.go || label === T.switchSide)) buzz(200);
     label$.current = label;
   }, [label]);
   useEffect(() => {
@@ -82,9 +82,9 @@ export function Timer({ challenge, onFinish, onCancel }: {
   if (done) {
     return (
       <div className="timer">
-        <p className="timer-done">Geschafft!</p>
-        <p className="surprise-text">{challenge.title} – erledigt. Bis morgen!</p>
-        <button className="button" onClick={onCancel} autoFocus>Schön!</button>
+        <p className="timer-done">{T.doneTitle}</p>
+        <p className="surprise-text">{T.doneText(challenge.title)}</p>
+        <button className="button" onClick={onCancel} autoFocus>{T.nice}</button>
       </div>
     );
   }
@@ -113,8 +113,8 @@ export function Timer({ challenge, onFinish, onCancel }: {
         </div>
       </div>
       <div className="timer-actions">
-        <button className="button ghost" onClick={onCancel}>Abbrechen</button>
-        <button className="button" onClick={toggle}>{running ? "Pause" : "Weiter"}</button>
+        <button className="button ghost" onClick={onCancel}>{T.cancel}</button>
+        <button className="button" onClick={toggle}>{running ? T.pause : T.resume}</button>
       </div>
     </div>
   );
