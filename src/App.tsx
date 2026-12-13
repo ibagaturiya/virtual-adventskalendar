@@ -77,9 +77,11 @@ export function App() {
   const [shown, setShown] = useState<number | null>(null);
   const [burst, setBurst] = useState<number | null>(null);
 
-  // A door opens from its December date on (January: all of them).
-  const canOpen = (day: number) =>
-    DEV || time.getFullYear() > season || (time.getMonth() === 11 && time.getDate() >= day);
+  // Which December day it is: 0 before December, 32 once it's January.
+  const todayN = time.getFullYear() > season ? 32 : time.getMonth() === 11 ? time.getDate() : 0;
+  const when = (day: number) => (day < todayN ? "past" : day === todayN ? "today" : "future");
+  // A door opens from its December date on.
+  const canOpen = (day: number) => DEV || day <= todayN;
   const [shake, setShake] = useState<number | null>(null);
   const clickDoor = (day: number) => {
     if (opened.includes(day) && canOpen(day)) return setShown(day);
@@ -93,11 +95,12 @@ export function App() {
     setTimeout(() => setShown(day), 750);
   };
 
-  // The extra door: closes every door if any is open, else opens them all.
+  // The extra door: closes every door if any is open, else opens the days
+  // that have been. Today's door is always hers to open by hand.
   const openCount = DOOR_DAYS.filter((d) => opened.includes(d) && canOpen(d)).length;
   const anyOpen = openCount > 0;
   const toggleAll = () =>
-    setOpened(anyOpen ? [] : DOOR_DAYS.filter(canOpen));
+    setOpened(anyOpen ? [] : DOOR_DAYS.filter((d) => (DEV ? true : d < todayN)));
 
   return (
     <>
@@ -175,12 +178,13 @@ export function App() {
                 </button>
               );
             const isOpen = opened.includes(day) && canOpen(day);
-            const today = time.getMonth() === 11 && time.getDate() === day;
+            const today = when(day) === "today";
             return (
               <button
                 key={day}
                 className={`door kind-${DAYS[day].kind} pebble-${(day % 4) + 1}${big ? " big" : ""}${today ? " today" : ""}`}
                 data-state={isOpen ? "open" : canOpen(day) ? "ready" : "locked"}
+                data-when={when(day)}
                 data-shake={shake === day || undefined}
                 style={place}
                 onClick={() => clickDoor(day)}

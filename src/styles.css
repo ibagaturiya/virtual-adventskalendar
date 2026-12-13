@@ -370,7 +370,8 @@ main {
 }
 .big .door-number { font-size: clamp(44px, 7vw, 72px); }
 
-.door[data-state="ready"] .door-leaf { animation: breathe 3.2s ease-in-out infinite; }
+/* Only today's door breathes; days that have been sit still. */
+.door.today[data-state="ready"] .door-leaf { animation: breathe 3.2s ease-in-out infinite; }
 .door[data-state="ready"]:hover .door-leaf {
   transform: rotateY(-14deg);
   box-shadow: 6px 6px 18px rgb(0 0 0 / 0.12);
@@ -386,7 +387,9 @@ main {
 .door[data-state="open"] .door-number { opacity: 0; }
 .door[data-state="locked"] .door-number { color: var(--quiet); }
 .door[data-state="locked"] { cursor: default; }
-.door[data-state="locked"] .door-leaf { opacity: 0.55; }
+/* Days still to come: faded, with a dashed outline. */
+.door[data-state="locked"] .door-leaf { outline: 2px dashed var(--line); outline-offset: -7px; background: var(--paper); }
+.door[data-state="locked"] .door-inside { visibility: hidden; }
 /* Today's door wears a ring, so it is the one to find. */
 .door.today[data-state="ready"] .door-leaf { box-shadow: inset 0 0 0 3px var(--ink); }
 .door[data-shake] .door-leaf { animation: shake 0.5s var(--ease); }
