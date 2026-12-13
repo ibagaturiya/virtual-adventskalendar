@@ -269,10 +269,8 @@ main {
 /* The number fills its door: sized from the door's own width. */
 .door-number {
   font: 700 62cqi / 1 var(--wordmark);
-  letter-spacing: -0.02em;
-  color: transparent;
-  /* Outlined: the stroke grows with the number. */
-  -webkit-text-stroke: max(1.5px, 0.022em) var(--ink);
+  letter-spacing: -0.05em;
+  margin-left: -0.05em;
   backface-visibility: hidden;
 }
 
@@ -290,7 +288,7 @@ main {
 }
 .door-number { transition: opacity 0.4s var(--ease); }
 .door[data-state="open"] .door-number { opacity: 0; }
-.door[data-state="locked"] .door-number { -webkit-text-stroke-color: var(--quiet); }
+.door[data-state="locked"] .door-number { color: var(--quiet); }
 .door[data-state="locked"] { cursor: default; }
 .door[data-shake] .door-leaf { animation: shake 0.5s var(--ease); }
 
